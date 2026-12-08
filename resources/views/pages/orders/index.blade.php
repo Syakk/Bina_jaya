@@ -42,7 +42,7 @@
                         <p class="mt-2 text-xs font-semibold">{{ $selectedOrder->fulfillment === 'pickup' ? 'Ambil sendiri di toko' : 'Diantar toko' }}</p>
                         @if ($selectedOrder->delivery_address)<p class="mt-1 text-xs text-bina-muted">{{ $selectedOrder->delivery_address }}</p>@endif
                         @if ($selectedOrder->status === 'Pesanan dibuat')
-                            <form action="{{ route('employee.orders.update', $selectedOrder) }}" method="POST" class="mt-3">@csrf @method('PATCH')<input type="hidden" name="action" value="prepare"><button class="h-9 w-full rounded-lg border border-bina-line text-[10px] font-semibold">Verifikasi &amp; siapkan pesanan</button></form>
+                            <form action="{{ route('employee.orders.update', $selectedOrder) }}" method="POST" class="mt-3">@csrf @method('PATCH')<input type="hidden" name="action" value="prepare"><button class="h-9 w-full rounded-lg bg-bina-orange text-[10px] font-semibold text-white hover:bg-[#c84d1e]">Verifikasi &amp; siapkan pesanan</button></form>
                         @endif
                     </div>
                     <div class="mt-4 divide-y divide-bina-line border-y border-bina-line">
@@ -51,7 +51,7 @@
                     <div class="flex justify-between gap-3 py-4 text-xs"><span class="text-bina-muted">Total pesanan</span><strong>Rp{{ number_format($selectedOrder->total_amount, 0, ',', '.') }}</strong></div>
                     <p class="text-[9px] font-bold tracking-wide text-bina-muted">PERBARUI STATUS</p>
                     <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                        @if ($selectedOrder->status === 'Diproses' && $selectedOrder->fulfillment === 'pickup')<form action="{{ route('employee.orders.update', $selectedOrder) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="action" value="ready"><button class="h-10 w-full rounded-lg bg-[#fff0e7] text-[10px] font-semibold text-bina-orange">Tandai siap diambil</button></form>@endif
+                        @if ($selectedOrder->status === 'Diproses' && $selectedOrder->fulfillment === 'pickup')<form action="{{ route('employee.orders.update', $selectedOrder) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="action" value="ready"><button class="h-10 w-full rounded-lg bg-bina-orange text-[10px] font-semibold text-white hover:bg-[#c84d1e]">Tandai siap diambil</button></form>@endif
                         @if ($selectedOrder->status === 'Diproses' && $selectedOrder->fulfillment === 'delivery')<form action="{{ route('employee.orders.update', $selectedOrder) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="action" value="ship"><button class="h-10 w-full rounded-lg bg-bina-orange text-[10px] font-semibold text-white">Tandai dikirim</button></form>@endif
                     </div>
                     <p class="mt-3 text-[10px] leading-4 text-bina-muted">Perubahan status akan terlihat di halaman status pesanan pelanggan.</p>

@@ -37,7 +37,7 @@
                 <div class="flex items-center justify-between">
                     <h4 class="text-sm font-semibold text-gray-800 dark:text-white">Daftar Item Barang</h4>
                     <button type="button" @click="addItem()"
-                        class="rounded-lg bg-brand-500/10 px-3 py-1.5 text-xs font-medium text-brand-600 hover:bg-brand-500/20 dark:text-brand-400">
+                        class="rounded-lg bg-bina-orange px-3 py-1.5 text-xs font-medium text-white hover:bg-[#c84d1e]">
                         + Tambah Baris Barang
                     </button>
                 </div>
@@ -77,7 +77,7 @@
                     Batal
                 </a>
                 <button type="submit"
-                    class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
+                    class="rounded-lg bg-bina-orange px-5 py-2.5 text-sm font-medium text-white hover:bg-[#c84d1e]">
                     Simpan Transaksi & Potong Stok
                 </button>
             </div>
