@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.employee')
 
 @section('content')
     <x-common.page-breadcrumb pageTitle="Manajemen Stok" />
