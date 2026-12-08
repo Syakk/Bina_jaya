@@ -14,10 +14,13 @@ class EmployeeAccessTest extends TestCase
         $this->get(route('employee.login'))
             ->assertOk()
             ->assertSee('Masuk ke ruang kerja')
-            ->assertSee('Ini simulasi peran, bukan autentikasi akun sebenarnya.')
+            ->assertSee('akun Owner atau Pegawai yang ditetapkan di kode aplikasi')
             ->assertDontSee('TailAdmin - Laravel Dashboard Template');
 
-        $this->post(route('employee.access'), ['role' => 'employee'])
+        $this->post(route('employee.access'), [
+            'email' => 'pegawai@gmail.com',
+            'password' => 'pegawai123',
+        ])
             ->assertRedirect(route('dashboard'))
             ->assertSessionHas('employee_role', 'employee');
 
@@ -29,7 +32,10 @@ class EmployeeAccessTest extends TestCase
 
     public function test_owner_demo_access_opens_the_owner_dashboard(): void
     {
-        $this->post(route('employee.access'), ['role' => 'owner'])
+        $this->post(route('employee.access'), [
+            'email' => 'owner@gmail.com',
+            'password' => 'owner123',
+        ])
             ->assertRedirect(route('dashboard'))
             ->assertSessionHas('employee_role', 'owner');
 
@@ -39,10 +45,19 @@ class EmployeeAccessTest extends TestCase
             ->assertSee('Penjualan 7 hari terakhir');
     }
 
-    public function test_employee_demo_access_rejects_an_unknown_role(): void
+    public function test_owner_and_employee_logins_reject_incorrect_passwords(): void
     {
-        $this->post(route('employee.access'), ['role' => 'administrator'])
-            ->assertSessionHasErrors('role');
+        $this->post(route('employee.access'), [
+            'email' => 'owner@gmail.com',
+            'password' => 'salah',
+        ])->assertSessionHasErrors('email')->assertSessionMissing('employee_role');
+
+        $this->post(route('employee.access'), [
+            'email' => 'pegawai@gmail.com',
+            'password' => 'salah',
+        ])->assertSessionHasErrors('email')->assertSessionMissing('employee_role');
+
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_employee_workspace_pages_render_with_an_empty_database(): void

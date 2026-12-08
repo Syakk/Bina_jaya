@@ -306,6 +306,10 @@ class StorefrontController extends Controller
 
     private function productImage(Barang $barang): string
     {
+        if ($barang->gambar) {
+            return Storage::disk('public')->url($barang->gambar);
+        }
+
         $name = mb_strtolower($barang->nama_barang.' '.($barang->kategori ?? ''));
         $image = match (true) {
             str_contains($name, 'pipa') => 'pvc-pipe.png',

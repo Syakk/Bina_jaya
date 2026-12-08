@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Barang;
 use App\Models\StoreOrder;
+use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +18,8 @@ class StorefrontOrderTest extends TestCase
     public function test_checkout_persists_order_and_item_snapshot_for_later_retrieval(): void
     {
         $product = $this->createProduct();
+        $this->actingAs(User::factory()->create(['role' => 'customer']));
+
         $this->withSession(['store_cart' => [$product->id => 2]])
             ->post(route('store.order.store'), [
                 'fulfillment' => 'delivery',
@@ -67,6 +70,7 @@ class StorefrontOrderTest extends TestCase
     public function test_pickup_order_is_saved_without_delivery_fee(): void
     {
         $product = $this->createProduct();
+        $this->actingAs(User::factory()->create(['role' => 'customer']));
 
         $this->withSession(['store_cart' => [$product->id => 1]])
             ->post(route('store.order.store'), [
@@ -88,6 +92,7 @@ class StorefrontOrderTest extends TestCase
     public function test_delivery_checkout_requires_an_address(): void
     {
         $product = $this->createProduct();
+        $this->actingAs(User::factory()->create(['role' => 'customer']));
 
         $this->withSession(['store_cart' => [$product->id => 1]])
             ->post(route('store.order.store'), [
@@ -121,6 +126,7 @@ class StorefrontOrderTest extends TestCase
     public function test_checkout_rejects_a_cart_that_exceeds_current_stock_without_creating_an_order(): void
     {
         $product = $this->createProduct();
+        $this->actingAs(User::factory()->create(['role' => 'customer']));
 
         $this->withSession(['store_cart' => [$product->id => 13]])
             ->post(route('store.order.store'), [

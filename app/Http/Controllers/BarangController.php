@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class BarangController extends Controller
@@ -40,6 +41,7 @@ class BarangController extends Controller
         $validated = $request->validate([
             'kode_barang' => 'required|string|max:50|unique:barangs,kode_barang',
             'nama_barang' => 'required|string|max:255',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'kategori' => 'nullable|string|max:100',
             'satuan' => 'required|string|max:30',
             'harga_beli' => 'required|numeric|min:0',
@@ -47,6 +49,10 @@ class BarangController extends Controller
             'stok' => 'required|integer|min:0',
             'stok_minimum' => 'required|integer|min:0',
         ]);
+
+        if ($request->hasFile('gambar')) {
+            $validated['gambar'] = $request->file('gambar')->store('products', 'public');
+        }
 
         Barang::create($validated);
 
@@ -63,6 +69,7 @@ class BarangController extends Controller
         $validated = $request->validate([
             'kode_barang' => 'required|string|max:50|unique:barangs,kode_barang,'.$barang->id,
             'nama_barang' => 'required|string|max:255',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'kategori' => 'nullable|string|max:100',
             'satuan' => 'required|string|max:30',
             'harga_beli' => 'required|numeric|min:0',
@@ -71,7 +78,18 @@ class BarangController extends Controller
             'stok_minimum' => 'required|integer|min:0',
         ]);
 
-        $barang->update($validated);
+        $previousImage = $barang->gambar;
+        if ($request->hasFile('gambar')) {
+            $validated['gambar'] = $request->file('gambar')->store('products', 'public');
+            $barang->update($validated);
+
+            if ($previousImage) {
+                Storage::disk('public')->delete($previousImage);
+            }
+        } else {
+            unset($validated['gambar']);
+            $barang->update($validated);
+        }
 
         return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui.');
     }
@@ -101,7 +119,12 @@ class BarangController extends Controller
             return back()->with('error', 'Barang tidak bisa dihapus karena sudah memiliki riwayat transaksi.');
         }
 
+        $gambar = $barang->gambar;
         $barang->delete();
+
+        if ($gambar) {
+            Storage::disk('public')->delete($gambar);
+        }
 
         return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
     }

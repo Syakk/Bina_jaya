@@ -23,7 +23,7 @@
         <section class="flex items-center py-7 lg:px-8">
             <div class="mx-auto w-full max-w-[386px]">
                 <h2 class="text-[26px] font-bold leading-8">Masuk ke ruang kerja</h2>
-                <p class="mt-2 text-[11px] text-bina-muted">Masuk menggunakan akun kerja Anda.</p>
+                <p class="mt-2 text-[11px] text-bina-muted">Masuk menggunakan akun Owner atau Pegawai yang ditetapkan di kode aplikasi.</p>
                 <form method="POST" action="{{ route('employee.access') }}" class="mt-8 space-y-5">
                     @csrf
                     <div>
@@ -39,7 +39,7 @@
                     <button type="submit" class="h-8 w-full rounded-md bg-bina-orange px-5 text-[10px] font-semibold text-white hover:bg-[#c84d1e]">Masuk <span aria-hidden="true">→</span></button>
                 </form>
                 <div class="mt-7 space-y-3 text-[11px] leading-4 text-bina-muted">
-                    <p>Gunakan akun yang telah didaftarkan sebagai Owner atau Pegawai.</p>
+                    <p>Akun Owner dan Pegawai menggunakan email dan kata sandi tetap dari aplikasi.</p>
                 </div>
             </div>
         </section>

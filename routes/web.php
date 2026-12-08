@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [StorefrontController::class, 'home'])->name('store.home');
 Route::get('/pegawai/masuk', [EmployeeAccessController::class, 'show'])->name('employee.login');
 Route::post('/pegawai/masuk', [EmployeeAccessController::class, 'store'])->middleware('throttle:6,1')->name('employee.access');
-Route::middleware(['auth', EnsureEmployee::class])->group(function (): void {
+Route::middleware(EnsureEmployee::class)->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/pesanan-online', [EmployeeOrderController::class, 'index'])->name('employee.orders');
     Route::patch('/pesanan-online/{order}', [EmployeeOrderController::class, 'update'])->name('employee.orders.update');

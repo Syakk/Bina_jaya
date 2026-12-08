@@ -21,6 +21,7 @@ class CustomerAccessController extends Controller
         if (! Auth::attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
+            'role' => 'customer',
         ], $request->boolean('remember'))) {
             return back()->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])->onlyInput('email');
         }
@@ -43,6 +44,7 @@ class CustomerAccessController extends Controller
         $user = User::query()->create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'role' => 'customer',
             'phone' => $validated['phone'] ?? null,
             'address' => $validated['address'] ?? null,
             'password' => $validated['password'],

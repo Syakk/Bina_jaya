@@ -9,6 +9,7 @@ class Barang extends Model
     protected $fillable = [
         'kode_barang',
         'nama_barang',
+        'gambar',
         'kategori',
         'satuan',
         'harga_beli',
