@@ -2,12 +2,38 @@
 
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmployeeAccessController;
+use App\Http\Controllers\EmployeeOrderController;
+use App\Http\Controllers\SalesReportController;
+use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\TransaksiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/', [StorefrontController::class, 'home'])->name('store.home');
+Route::get('/pegawai/masuk', [EmployeeAccessController::class, 'show'])->name('employee.login');
+Route::post('/pegawai/masuk', [EmployeeAccessController::class, 'store'])->name('employee.access');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/pesanan-online', [EmployeeOrderController::class, 'index'])->name('employee.orders');
+Route::patch('/pesanan-online/{order}', [EmployeeOrderController::class, 'update'])->name('employee.orders.update');
+Route::get('/laporan', [SalesReportController::class, 'index'])->name('reports.sales');
+Route::get('/laporan/pratinjau', [SalesReportController::class, 'preview'])->name('reports.preview');
+Route::get('/laporan/ekspor', [SalesReportController::class, 'export'])->name('reports.export');
+Route::get('/katalog', [StorefrontController::class, 'catalog'])->name('store.catalog');
+Route::get('/produk/{product}', [StorefrontController::class, 'product'])->name('store.product');
+Route::post('/bandingkan/{product}', [StorefrontController::class, 'toggleCompare'])->name('store.compare.toggle');
+Route::get('/bandingkan', [StorefrontController::class, 'compare'])->name('store.compare');
+Route::get('/keranjang', [StorefrontController::class, 'cart'])->name('store.cart');
+Route::post('/keranjang/{product}', [StorefrontController::class, 'addCart'])->name('store.cart.add');
+Route::patch('/keranjang/{product}', [StorefrontController::class, 'updateCart'])->name('store.cart.update');
+Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('store.checkout');
+Route::post('/checkout', [StorefrontController::class, 'placeOrder'])->name('store.order.store');
+Route::get('/pesanan/{order}', [StorefrontController::class, 'status'])->name('store.status');
+Route::get('/pesanan/{order}/bukti', [StorefrontController::class, 'receipt'])->name('store.receipt');
+Route::post('/pesanan/{order}/bukti-pembayaran', [StorefrontController::class, 'uploadProof'])->name('store.payment-proof');
+Route::get('/akun', [StorefrontController::class, 'account'])->name('store.account');
+Route::put('/akun', [StorefrontController::class, 'saveAccount'])->name('store.account.update');
 
 // CRUD Manajemen Stok & Barang
 Route::resource('barang', BarangController::class)->except(['show']);

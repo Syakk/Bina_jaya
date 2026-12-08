@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class BarangController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $query = Barang::query();
 
@@ -15,22 +17,25 @@ class BarangController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('kode_barang', 'like', "%{$search}%")
-                  ->orWhere('nama_barang', 'like', "%{$search}%")
-                  ->orWhere('kategori', 'like', "%{$search}%");
+                    ->orWhere('nama_barang', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%");
             });
         }
 
         $barangs = $query->latest()->paginate(10)->withQueryString();
+        $totalProducts = Barang::query()->count();
+        $totalStock = Barang::query()->sum('stok');
+        $minimumStockCount = Barang::query()->whereColumn('stok', '<=', 'stok_minimum')->count();
 
-        return view('pages.barang.index', compact('barangs'));
+        return view('pages.barang.index', compact('barangs', 'totalProducts', 'totalStock', 'minimumStockCount'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('pages.barang.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'kode_barang' => 'required|string|max:50|unique:barangs,kode_barang',
@@ -48,15 +53,15 @@ class BarangController extends Controller
         return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
     }
 
-    public function edit(Barang $barang)
+    public function edit(Barang $barang): View
     {
         return view('pages.barang.edit', compact('barang'));
     }
 
-    public function update(Request $request, Barang $barang)
+    public function update(Request $request, Barang $barang): RedirectResponse
     {
         $validated = $request->validate([
-            'kode_barang' => 'required|string|max:50|unique:barangs,kode_barang,' . $barang->id,
+            'kode_barang' => 'required|string|max:50|unique:barangs,kode_barang,'.$barang->id,
             'nama_barang' => 'required|string|max:255',
             'kategori' => 'nullable|string|max:100',
             'satuan' => 'required|string|max:30',
@@ -72,7 +77,7 @@ class BarangController extends Controller
     }
 
     // Input stok masuk / penyesuaian stok langsung
-    public function updateStok(Request $request, Barang $barang)
+    public function updateStok(Request $request, Barang $barang): RedirectResponse
     {
         $request->validate([
             'tipe' => 'required|in:tambah,set',
@@ -90,7 +95,7 @@ class BarangController extends Controller
         return redirect()->route('barang.index')->with('success', $pesan);
     }
 
-    public function destroy(Barang $barang)
+    public function destroy(Barang $barang): RedirectResponse
     {
         if ($barang->transaksiDetails()->exists()) {
             return back()->with('error', 'Barang tidak bisa dihapus karena sudah memiliki riwayat transaksi.');

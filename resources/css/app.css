@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap') layer(base);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap') layer(base);
 @import 'prismjs/themes/prism.min.css';
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -13,9 +14,28 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@layer base {
+  [x-cloak] {
+    display: none !important;
+  }
+}
+
 @theme {
   --font-*: initial;
   --font-outfit: Outfit, sans-serif;
+  --font-bina: Inter, sans-serif;
+
+  /* Figma: Bina Jaya semantic palette. */
+  --color-bina-ink: #162c3d;
+  --color-bina-orange: #da5b25;
+  --color-bina-canvas: #f7f8fa;
+  --color-bina-sand: #f0ede5;
+  --color-bina-muted: #627380;
+  --color-bina-line: #e3e8eb;
+  --color-bina-success: #217458;
+  --color-bina-success-soft: #e9f5ee;
+  --color-bina-danger: #a74436;
+  --color-bina-danger-soft: #fcecea;
 
   --breakpoint-*: initial;
   --breakpoint-2xsm: 375px;
