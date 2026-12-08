@@ -58,7 +58,10 @@
                     <tbody>
                         @forelse ($barangs as $barang)
                             <tr class="border-b border-bina-line last:border-0">
-                                <td class="py-3.5"><p class="text-xs font-medium">{{ $barang->nama_barang }}</p><p class="mt-1 text-[9px] text-bina-muted">{{ $barang->kode_barang }}</p></td>
+                                <td class="py-3.5"><div class="flex items-center gap-3">
+                                    <img src="{{ $barang->gambar ? Storage::disk('public')->url($barang->gambar) : asset('assets/figma/cement-three-roads.png') }}" alt="{{ $barang->nama_barang }}" class="size-12 shrink-0 rounded-lg bg-[#f7f8fa] object-contain p-1">
+                                    <div><p class="text-xs font-medium">{{ $barang->nama_barang }}</p><p class="mt-1 text-[9px] text-bina-muted">{{ $barang->kode_barang }}</p></div>
+                                </div></td>
                                 <td class="py-3.5 text-xs">{{ $barang->kategori ?: 'Material bangunan' }}</td>
                                 <td class="py-3.5 text-xs">{{ $stockView ? $barang->stok.' '.$barang->satuan : 'Rp'.number_format($barang->harga_jual, 0, ',', '.') }}</td>
                                 <td class="py-3.5 text-xs {{ $barang->stok <= $barang->stok_minimum ? 'text-bina-orange' : '' }}">{{ $stockView ? $barang->stok_minimum.' '.$barang->satuan : $barang->stok.' '.$barang->satuan }}</td>
