@@ -12,7 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn (Request $request) => route('store.account'));
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->routeIs(
+            'dashboard',
+            'employee.orders*',
+            'reports.*',
+            'barang.*',
+            'transaksi.*',
+        ) ? route('employee.login') : route('store.account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

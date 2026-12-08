@@ -13,11 +13,11 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View|RedirectResponse
     {
-        if (! in_array($request->session()->get('employee_role'), ['employee', 'owner'], true)) {
+        if (! in_array($request->user()?->role, ['employee', 'owner'], true)) {
             return redirect()->route('employee.login');
         }
 
-        if ($request->session()->get('employee_role') === 'owner') {
+        if ($request->user()->role === 'owner') {
             return $this->ownerDashboard();
         }
 

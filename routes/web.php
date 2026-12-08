@@ -8,19 +8,25 @@ use App\Http\Controllers\EmployeeOrderController;
 use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\TransaksiController;
+use App\Http\Middleware\EnsureEmployee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'home'])->name('store.home');
 Route::get('/pegawai/masuk', [EmployeeAccessController::class, 'show'])->name('employee.login');
-Route::post('/pegawai/masuk', [EmployeeAccessController::class, 'store'])->name('employee.access');
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/pesanan-online', [EmployeeOrderController::class, 'index'])->name('employee.orders');
-Route::patch('/pesanan-online/{order}', [EmployeeOrderController::class, 'update'])->name('employee.orders.update');
-Route::get('/laporan', [SalesReportController::class, 'index'])->name('reports.sales');
-Route::get('/laporan/pratinjau', [SalesReportController::class, 'preview'])->name('reports.preview');
-Route::get('/laporan/ekspor', [SalesReportController::class, 'export'])->name('reports.export');
+Route::post('/pegawai/masuk', [EmployeeAccessController::class, 'store'])->middleware('throttle:6,1')->name('employee.access');
+Route::middleware(['auth', EnsureEmployee::class])->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/pesanan-online', [EmployeeOrderController::class, 'index'])->name('employee.orders');
+    Route::patch('/pesanan-online/{order}', [EmployeeOrderController::class, 'update'])->name('employee.orders.update');
+    Route::get('/laporan', [SalesReportController::class, 'index'])->name('reports.sales');
+    Route::get('/laporan/pratinjau', [SalesReportController::class, 'preview'])->name('reports.preview');
+    Route::get('/laporan/ekspor', [SalesReportController::class, 'export'])->name('reports.export');
+    Route::resource('barang', BarangController::class)->except(['show']);
+    Route::patch('barang/{barang}/stok', [BarangController::class, 'updateStok'])->name('barang.update-stok');
+    Route::resource('transaksi', TransaksiController::class)->only(['index', 'create', 'store']);
+});
 Route::get('/katalog', [StorefrontController::class, 'catalog'])->name('store.catalog');
 Route::get('/produk/{product}', [StorefrontController::class, 'product'])->name('store.product');
 Route::post('/bandingkan/{product}', [StorefrontController::class, 'toggleCompare'])->name('store.compare.toggle');
@@ -38,13 +44,6 @@ Route::post('/akun/masuk', [CustomerAccessController::class, 'login'])->middlewa
 Route::post('/akun/daftar', [CustomerAccessController::class, 'register'])->middleware('throttle:6,1')->name('store.register');
 Route::post('/akun/keluar', [CustomerAccessController::class, 'logout'])->middleware('auth')->name('store.logout');
 Route::put('/akun', [StorefrontController::class, 'saveAccount'])->middleware('auth')->name('store.account.update');
-
-// CRUD Manajemen Stok & Barang
-Route::resource('barang', BarangController::class)->except(['show']);
-Route::patch('barang/{barang}/stok', [BarangController::class, 'updateStok'])->name('barang.update-stok');
-
-// Transaksi (Pemotongan Stok Otomatis)
-Route::resource('transaksi', TransaksiController::class)->only(['index', 'create', 'store']);
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
