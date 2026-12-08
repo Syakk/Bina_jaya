@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\CustomerAccessController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeAccessController;
 use App\Http\Controllers\EmployeeOrderController;
@@ -27,13 +28,16 @@ Route::get('/bandingkan', [StorefrontController::class, 'compare'])->name('store
 Route::get('/keranjang', [StorefrontController::class, 'cart'])->name('store.cart');
 Route::post('/keranjang/{product}', [StorefrontController::class, 'addCart'])->name('store.cart.add');
 Route::patch('/keranjang/{product}', [StorefrontController::class, 'updateCart'])->name('store.cart.update');
-Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('store.checkout');
-Route::post('/checkout', [StorefrontController::class, 'placeOrder'])->name('store.order.store');
+Route::get('/checkout', [StorefrontController::class, 'checkout'])->middleware('auth')->name('store.checkout');
+Route::post('/checkout', [StorefrontController::class, 'placeOrder'])->middleware('auth')->name('store.order.store');
 Route::get('/pesanan/{order}', [StorefrontController::class, 'status'])->name('store.status');
 Route::get('/pesanan/{order}/bukti', [StorefrontController::class, 'receipt'])->name('store.receipt');
 Route::post('/pesanan/{order}/bukti-pembayaran', [StorefrontController::class, 'uploadProof'])->name('store.payment-proof');
 Route::get('/akun', [StorefrontController::class, 'account'])->name('store.account');
-Route::put('/akun', [StorefrontController::class, 'saveAccount'])->name('store.account.update');
+Route::post('/akun/masuk', [CustomerAccessController::class, 'login'])->middleware('throttle:6,1')->name('store.login');
+Route::post('/akun/daftar', [CustomerAccessController::class, 'register'])->middleware('throttle:6,1')->name('store.register');
+Route::post('/akun/keluar', [CustomerAccessController::class, 'logout'])->middleware('auth')->name('store.logout');
+Route::put('/akun', [StorefrontController::class, 'saveAccount'])->middleware('auth')->name('store.account.update');
 
 // CRUD Manajemen Stok & Barang
 Route::resource('barang', BarangController::class)->except(['show']);

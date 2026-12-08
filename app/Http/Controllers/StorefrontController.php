@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StorefrontController extends Controller
@@ -156,7 +157,7 @@ class StorefrontController extends Controller
         }
         $products = $this->products()->whereIn('id', array_keys($cart))->get()->keyBy('id');
 
-        return view('store.checkout', ['cart' => $cart, 'products' => $products, 'deliveryFee' => self::DELIVERY_FEE]);
+        return view('store.checkout', ['cart' => $cart, 'products' => $products, 'deliveryFee' => self::DELIVERY_FEE, 'profile' => $request->user()?->only(['name', 'phone', 'address']) ?? []]);
     }
 
     public function placeOrder(Request $request): RedirectResponse
@@ -180,11 +181,20 @@ class StorefrontController extends Controller
                 $total += $product->harga_jual * $quantity;
             }
             $shippingFee = $validated['fulfillment'] === 'delivery' ? self::DELIVERY_FEE : 0;
+            $user = $request->user();
+            if ($user) {
+                $user->fill([
+                    'name' => $validated['name'],
+                    'phone' => $validated['phone'],
+                    'address' => $validated['fulfillment'] === 'delivery' ? $validated['address'] : $user->address,
+                ])->save();
+            }
+
             $order = StoreOrder::query()->create([
                 'public_id' => (string) Str::uuid(),
-                'user_id' => $request->user()?->id,
+                'user_id' => $user?->id,
                 'customer_name' => $validated['name'],
-                'customer_email' => $request->user()?->email ?? $request->session()->get('store_profile.email'),
+                'customer_email' => $user?->email ?? $request->session()->get('store_profile.email'),
                 'customer_phone' => $validated['phone'],
                 'delivery_address' => $validated['address'] ?? null,
                 'fulfillment' => $validated['fulfillment'],
@@ -238,12 +248,12 @@ class StorefrontController extends Controller
             ->when(! $request->user() && $orderCode !== '', fn ($query) => $query->where('public_id', $orderCode))
             ->when(! $request->user() && $orderCode === '', fn ($query) => $query->where('public_id', $request->session()->get('store_latest_order')))
             ->latest()
-            ->limit(10)
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         $profile = $request->session()->get('store_profile', []);
         if ($request->user()) {
-            $profile = array_merge($profile, ['name' => $request->user()->name, 'email' => $request->user()->email]);
+            $profile = $request->user()->only(['name', 'email', 'phone', 'address']);
         }
 
         return view('store.account', compact('orders', 'profile', 'orderCode'));
@@ -251,16 +261,15 @@ class StorefrontController extends Controller
 
     public function saveAccount(Request $request): RedirectResponse
     {
-        $profile = $request->validate(['name' => ['required', 'string', 'max:120'], 'phone' => ['required', 'string', 'max:30'], 'email' => ['nullable', 'email', 'max:190'], 'address' => ['nullable', 'string', 'max:500']]);
-        $request->session()->put('store_profile', $profile);
-        if ($request->user()) {
-            $request->user()->fill([
-                'name' => $profile['name'],
-                'email' => $profile['email'] ?? $request->user()->email,
-            ])->save();
-        }
+        $profile = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($request->user()->id)],
+            'address' => ['nullable', 'string', 'max:500'],
+        ]);
+        $request->user()->fill($profile)->save();
 
-        return back()->with('success', 'Informasi akun tersimpan di sesi ini.');
+        return back()->with('success', 'Informasi akun berhasil diperbarui.');
     }
 
     public function uploadProof(Request $request, string $order): RedirectResponse

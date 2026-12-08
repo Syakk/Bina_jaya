@@ -26,16 +26,16 @@
 
         <div class="grid gap-4 sm:grid-cols-2">
             <label class="block text-sm font-semibold">Nama penerima
-                <input required name="name" value="{{ old('name', session('store_profile.name')) }}" autocomplete="name" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
+                <input required name="name" value="{{ old('name', $profile['name'] ?? session('store_profile.name')) }}" autocomplete="name" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
                 @error('name')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
             </label>
             <label class="block text-sm font-semibold">Nomor telepon
-                <input required name="phone" value="{{ old('phone', session('store_profile.phone')) }}" autocomplete="tel" type="tel" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
+                <input required name="phone" value="{{ old('phone', $profile['phone'] ?? session('store_profile.phone')) }}" autocomplete="tel" type="tel" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
                 @error('phone')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
             </label>
         </div>
         <label x-show="fulfillment === 'delivery'" x-cloak class="block text-sm font-semibold">Alamat pengiriman
-            <textarea name="address" rows="3" autocomplete="street-address" :required="fulfillment === 'delivery'" :disabled="fulfillment !== 'delivery'" class="mt-2 w-full rounded-lg border border-bina-line p-3 font-normal">{{ old('address', session('store_profile.address')) }}</textarea>
+            <textarea name="address" rows="3" autocomplete="street-address" :required="fulfillment === 'delivery'" :disabled="fulfillment !== 'delivery'" class="mt-2 w-full rounded-lg border border-bina-line p-3 font-normal">{{ old('address', $profile['address'] ?? session('store_profile.address')) }}</textarea>
             @error('address')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
         </label>
         <div x-show="fulfillment === 'pickup'" x-cloak class="rounded-lg bg-bina-canvas p-4 text-sm">

@@ -19,11 +19,11 @@
             </nav>
             <div class="hidden items-center gap-3 sm:flex">
                 <a href="{{ route('store.cart') }}" class="rounded-lg border border-bina-line px-4 py-3 text-sm font-semibold">Keranjang <span class="text-bina-orange">({{ count(session('store_cart', [])) }})</span></a>
-                <a href="{{ route('store.account') }}" class="rounded-lg border border-bina-line px-4 py-3 text-sm font-semibold">Akun saya</a>
+                <a href="{{ route('store.account') }}" class="rounded-lg border border-bina-line px-4 py-3 text-sm font-semibold">@auth Akun saya @else Masuk / Daftar @endauth</a>
             </div>
         </div>
         <nav x-data="{ open: false }" @store-nav-toggle.window="open = !open" x-show="open" x-cloak class="space-y-3 border-t border-bina-line bg-white px-5 py-4 md:hidden">
-            <a class="block" href="{{ route('store.home') }}">Beranda</a><a class="block" href="{{ route('store.catalog') }}">Katalog produk</a><a class="block" href="{{ route('store.compare') }}">Bandingkan</a><a class="block" href="{{ route('store.cart') }}">Keranjang</a><a class="block" href="{{ route('store.account') }}">Akun saya</a>
+            <a class="block" href="{{ route('store.home') }}">Beranda</a><a class="block" href="{{ route('store.catalog') }}">Katalog produk</a><a class="block" href="{{ route('store.compare') }}">Bandingkan</a><a class="block" href="{{ route('store.cart') }}">Keranjang</a><a class="block" href="{{ route('store.account') }}">@auth Akun saya @else Masuk / Daftar @endauth</a>
         </nav>
     </header>
     <main class="mx-auto max-w-[1440px] px-5 py-7 md:px-10 lg:px-12">
