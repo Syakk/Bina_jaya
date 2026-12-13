@@ -9,7 +9,7 @@
         @if ($errors->any())<div role="alert" class="rounded-lg bg-bina-danger-soft px-4 py-3 text-xs text-bina-danger">{{ $errors->first() }}</div>@endif
         <div class="grid gap-4 lg:grid-cols-[.78fr_1.22fr]">
             <section class="min-w-0 rounded-xl bg-white p-4 sm:p-5">
-                <form method="GET" action="{{ route('employee.orders') }}">
+                <form method="GET" action="{{ route($ordersIndexRoute) }}">
                     <label for="order-search" class="sr-only">Cari pesanan atau pelanggan</label>
                     <input id="order-search" type="search" name="q" value="{{ request('q') }}" placeholder="Cari pesanan atau pelanggan..." class="h-10 w-full rounded-lg border border-bina-line px-3 text-xs focus:border-bina-orange focus:outline-none">
                     @if(request('selected'))<input type="hidden" name="selected" value="{{ request('selected') }}">@endif
@@ -21,7 +21,7 @@
                 </form>
                 <div class="mt-4 space-y-2">
                     @forelse ($orders as $order)
-                        <a href="{{ route('employee.orders', ['selected' => $order->public_id, 'q' => request('q'), 'status' => request('status')]) }}" class="block rounded-lg p-3 transition {{ $selectedOrder?->is($order) ? 'bg-[#fff0e7]' : 'bg-[#f7f8fa] hover:bg-[#eef1f2]' }}">
+                        <a href="{{ route($ordersIndexRoute, ['selected' => $order->public_id, 'q' => request('q'), 'status' => request('status')]) }}" class="block rounded-lg p-3 transition {{ $selectedOrder?->is($order) ? 'bg-[#fff0e7]' : 'bg-[#f7f8fa] hover:bg-[#eef1f2]' }}">
                             <p class="text-xs font-semibold">#BJB-{{ strtoupper(substr(str_replace('-', '', $order->public_id), 0, 8)) }}</p>
                             <p class="mt-2 text-[11px]">{{ $order->customer_name }} <span class="text-bina-muted">· {{ $order->customer_phone }}</span></p>
                             <p class="mt-2 text-[10px] text-bina-muted">{{ $order->fulfillment === 'pickup' ? 'Ambil sendiri' : 'Diantar toko' }} · {{ $order->created_at->format('H.i') }} WIB</p>

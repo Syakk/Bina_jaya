@@ -46,7 +46,13 @@ class EmployeeOrderController extends Controller
             ->pluck('aggregate', 'status');
         $paymentProofCount = StoreOrder::query()->where('payment_status', 'submitted')->count();
 
-        return view('pages.orders.index', compact('orders', 'selectedOrder', 'statusCounts', 'paymentProofCount'));
+        return view('pages.orders.index', [
+            'orders' => $orders,
+            'selectedOrder' => $selectedOrder,
+            'statusCounts' => $statusCounts,
+            'paymentProofCount' => $paymentProofCount,
+            'ordersIndexRoute' => $this->ordersIndexRouteName($request),
+        ]);
     }
 
     public function update(Request $request, StoreOrder $order): RedirectResponse
@@ -64,7 +70,7 @@ class EmployeeOrderController extends Controller
 
             $message = $paymentStatus === 'verified' ? 'Pembayaran berhasil diverifikasi.' : 'Bukti ditolak. Pelanggan dapat mengunggah bukti transfer yang benar.';
 
-            return redirect()->route('employee.orders', ['selected' => $order->public_id])->with('success', $message);
+            return redirect()->route($this->ordersIndexRouteName($request), ['selected' => $order->public_id])->with('success', $message);
         }
 
         $currentStatus = $order->status;
@@ -83,7 +89,7 @@ class EmployeeOrderController extends Controller
                 'payment_status' => $order->payment_method === 'cash' ? 'verified' : $order->payment_status,
             ]);
 
-            return redirect()->route('employee.orders', ['selected' => $order->public_id])->with('success', 'Pesanan ditandai selesai setelah diserahkan kepada pelanggan.');
+            return redirect()->route($this->ordersIndexRouteName($request), ['selected' => $order->public_id])->with('success', 'Pesanan ditandai selesai setelah diserahkan kepada pelanggan.');
         }
 
         if ($validated['action'] === 'prepare') {
@@ -107,8 +113,13 @@ class EmployeeOrderController extends Controller
 
         $order->update(['status' => $nextStatus]);
 
-        return redirect()->route('employee.orders', ['selected' => $order->public_id])
+        return redirect()->route($this->ordersIndexRouteName($request), ['selected' => $order->public_id])
             ->with('success', 'Status pesanan diperbarui menjadi '.$nextStatus.'.');
+    }
+
+    private function ordersIndexRouteName(Request $request): string
+    {
+        return $request->session()->get('employee_role') === 'owner' ? 'owner.orders' : 'employee.orders';
     }
 
     public function paymentProof(Request $request, StoreOrder $order): StreamedResponse

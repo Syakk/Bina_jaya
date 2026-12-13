@@ -9,6 +9,7 @@ use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Middleware\EnsureEmployee;
+use App\Http\Middleware\EnsureEmployeeRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -18,15 +19,43 @@ Route::get('/pegawai/masuk', [EmployeeAccessController::class, 'show'])->name('e
 Route::post('/pegawai/masuk', [EmployeeAccessController::class, 'store'])->middleware('throttle:6,1')->name('employee.access');
 Route::middleware(EnsureEmployee::class)->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/pesanan-online', [EmployeeOrderController::class, 'index'])->name('employee.orders');
+    Route::get('/pegawai/pesanan-online', [EmployeeOrderController::class, 'index'])
+        ->middleware(EnsureEmployeeRole::class.':employee')
+        ->name('employee.orders');
+    Route::get('/owner/pesanan-online', [EmployeeOrderController::class, 'index'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.orders');
     Route::patch('/pesanan-online/{order}', [EmployeeOrderController::class, 'update'])->name('employee.orders.update');
     Route::get('/pesanan-online/{order}/bukti-pembayaran', [EmployeeOrderController::class, 'paymentProof'])->name('employee.orders.payment-proof');
     Route::get('/laporan', [SalesReportController::class, 'index'])->name('reports.sales');
     Route::get('/laporan/pratinjau', [SalesReportController::class, 'preview'])->name('reports.preview');
     Route::get('/laporan/ekspor', [SalesReportController::class, 'export'])->name('reports.export');
-    Route::resource('barang', BarangController::class)->except(['show']);
+    Route::get('/pegawai/barang', [BarangController::class, 'index'])
+        ->middleware(EnsureEmployeeRole::class.':employee')
+        ->name('employee.barang.index');
+    Route::get('/owner/barang', [BarangController::class, 'index'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.barang.index');
+    Route::resource('barang', BarangController::class)->except(['show', 'index']);
     Route::patch('barang/{barang}/stok', [BarangController::class, 'updateStok'])->name('barang.update-stok');
-    Route::resource('transaksi', TransaksiController::class)->only(['index', 'create', 'store']);
+    Route::get('/pegawai/transaksi', [TransaksiController::class, 'index'])
+        ->middleware(EnsureEmployeeRole::class.':employee')
+        ->name('employee.transaksi.index');
+    Route::get('/owner/transaksi', [TransaksiController::class, 'index'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.transaksi.index');
+    Route::get('/pegawai/kasir', [TransaksiController::class, 'create'])
+        ->middleware(EnsureEmployeeRole::class.':employee')
+        ->name('employee.transaksi.create');
+    Route::post('/pegawai/kasir', [TransaksiController::class, 'store'])
+        ->middleware(EnsureEmployeeRole::class.':employee')
+        ->name('employee.transaksi.store');
+    Route::get('/owner/kasir', [TransaksiController::class, 'create'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.transaksi.create');
+    Route::post('/owner/kasir', [TransaksiController::class, 'store'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.transaksi.store');
 });
 Route::get('/katalog', [StorefrontController::class, 'catalog'])->name('store.catalog');
 Route::get('/produk/{product}', [StorefrontController::class, 'product'])->name('store.product');

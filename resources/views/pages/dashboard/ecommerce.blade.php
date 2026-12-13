@@ -10,7 +10,7 @@
                 <h1 class="text-[26px] font-bold leading-tight sm:text-[30px]">Siap melayani hari ini?</h1>
                 <p class="mt-2 text-sm text-bina-muted">Fokus pada pesanan masuk dan pelayanan di meja kasir.</p>
             </div>
-            <a href="{{ route('transaksi.create') }}" class="inline-flex h-11 items-center justify-center rounded-lg bg-bina-orange px-5 text-xs font-semibold text-white hover:bg-[#c84d1e]">+ Transaksi baru</a>
+            <a href="{{ route('employee.transaksi.create') }}" class="inline-flex h-11 items-center justify-center rounded-lg bg-bina-orange px-5 text-xs font-semibold text-white hover:bg-[#c84d1e]">+ Transaksi baru</a>
         </div>
 
         <section aria-label="Ringkasan pesanan" data-stagger-cards class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -24,7 +24,7 @@
         </section>
 
         @if ($totalBarang > 0)
-            <a href="{{ route('barang.index') }}" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#fff0e7] px-5 py-4">
+            <a href="{{ route('employee.barang.index') }}" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#fff0e7] px-5 py-4">
                 <span><span class="block text-[9px] font-bold tracking-wide text-bina-orange">KONDISI INVENTARIS</span><span class="mt-1 block text-sm font-semibold">{{ number_format($totalBarang) }} SKU · {{ number_format($totalStok) }} unit tersedia</span></span>
                 <span class="text-xs text-bina-muted">{{ $stokMenipisCount }} perlu diperiksa <span aria-hidden="true">→</span></span>
             </a>
@@ -52,7 +52,7 @@
                     </tbody>
                 </table>
             </div>
-            <a href="{{ route('transaksi.create') }}" class="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-bina-orange px-6 text-xs font-semibold text-white">Buka kasir <span class="ms-2" aria-hidden="true">→</span></a>
+            <a href="{{ route('employee.transaksi.create') }}" class="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-bina-orange px-6 text-xs font-semibold text-white">Buka kasir <span class="ms-2" aria-hidden="true">→</span></a>
         </section>
     </div>
 @endsection

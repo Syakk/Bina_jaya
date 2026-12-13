@@ -41,13 +41,13 @@
 
         <section class="rounded-xl bg-white p-4 sm:p-5">
             <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <form action="{{ route('barang.index') }}" method="GET" class="flex min-w-0 flex-1 gap-3">
+                <form action="{{ route($productIndexRoute) }}" method="GET" class="flex min-w-0 flex-1 gap-3">
                     @if ($stockView)<input type="hidden" name="view" value="stock">@endif
                     <label class="sr-only" for="barang-search">Cari nama produk, kode, atau kategori</label>
                     <input id="barang-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama produk, kode, atau kategori..." class="h-11 min-w-0 flex-1 rounded-lg border border-bina-line px-4 text-xs focus:border-bina-orange focus:outline-none">
                     <button class="h-11 rounded-lg border border-bina-line px-5 text-xs font-semibold">Cari</button>
                 </form>
-                <a href="{{ route('barang.index', ['view' => $stockView ? null : 'stock']) }}" class="inline-flex h-11 items-center justify-center rounded-lg border border-bina-line px-4 text-xs font-semibold">{{ $stockView ? 'Lihat produk & harga' : 'Buka stok & gudang' }}</a>
+                <a href="{{ route($productIndexRoute, ['view' => $stockView ? null : 'stock']) }}" class="inline-flex h-11 items-center justify-center rounded-lg border border-bina-line px-4 text-xs font-semibold">{{ $stockView ? 'Lihat produk & harga' : 'Buka stok & gudang' }}</a>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[720px] text-left">

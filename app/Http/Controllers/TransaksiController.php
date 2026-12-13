@@ -14,13 +14,23 @@ class TransaksiController extends Controller
     public function index()
     {
         $transaksis = Transaksi::with('details.barang')->latest()->paginate(10);
-        return view('pages.transaksi.index', compact('transaksis'));
+
+        return view('pages.transaksi.index', [
+            'transaksis' => $transaksis,
+            'transactionIndexRoute' => $this->transactionIndexRouteName(),
+            'cashierCreateRoute' => $this->cashierRouteName('create'),
+        ]);
     }
 
     public function create()
     {
         $barangs = Barang::where('stok', '>', 0)->orderBy('nama_barang')->get();
-        return view('pages.transaksi.create', compact('barangs'));
+
+        return view('pages.transaksi.create', [
+            'barangs' => $barangs,
+            'transactionIndexRoute' => $this->transactionIndexRouteName(),
+            'cashierStoreRoute' => $this->cashierRouteName('store'),
+        ]);
     }
 
     public function store(Request $request)
@@ -38,7 +48,7 @@ class TransaksiController extends Controller
                 $totalHarga = 0;
 
                 $transaksi = Transaksi::create([
-                    'kode_transaksi' => 'TRX-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+                    'kode_transaksi' => 'TRX-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
                     'tanggal' => $request->tanggal,
                     'keterangan' => $request->keterangan,
                     'total_harga' => 0,
@@ -70,9 +80,21 @@ class TransaksiController extends Controller
                 $transaksi->update(['total_harga' => $totalHarga]);
             });
 
-            return redirect()->route('transaksi.index')->with('success', 'Transaksi berhasil disimpan dan stok otomatis terpotong.');
+            return redirect()->route($this->transactionIndexRouteName())->with('success', 'Transaksi berhasil disimpan dan stok otomatis terpotong.');
         } catch (\Exception $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
+    }
+
+    private function transactionIndexRouteName(): string
+    {
+        return session('employee_role') === 'owner' ? 'owner.transaksi.index' : 'employee.transaksi.index';
+    }
+
+    private function cashierRouteName(string $action): string
+    {
+        $role = session('employee_role') === 'owner' ? 'owner' : 'employee';
+
+        return $role.'.transaksi.'.$action;
     }
 }

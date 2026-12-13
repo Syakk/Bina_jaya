@@ -28,12 +28,18 @@ class BarangController extends Controller
         $totalStock = Barang::query()->sum('stok');
         $minimumStockCount = Barang::query()->whereColumn('stok', '<=', 'stok_minimum')->count();
 
-        return view('pages.barang.index', compact('barangs', 'totalProducts', 'totalStock', 'minimumStockCount'));
+        return view('pages.barang.index', [
+            'barangs' => $barangs,
+            'totalProducts' => $totalProducts,
+            'totalStock' => $totalStock,
+            'minimumStockCount' => $minimumStockCount,
+            'productIndexRoute' => $this->productIndexRouteName(),
+        ]);
     }
 
     public function create(): View
     {
-        return view('pages.barang.create');
+        return view('pages.barang.create', ['productIndexRoute' => $this->productIndexRouteName()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -56,12 +62,15 @@ class BarangController extends Controller
 
         Barang::create($validated);
 
-        return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
+        return redirect()->route($this->productIndexRouteName())->with('success', 'Data barang berhasil ditambahkan.');
     }
 
     public function edit(Barang $barang): View
     {
-        return view('pages.barang.edit', compact('barang'));
+        return view('pages.barang.edit', [
+            'barang' => $barang,
+            'productIndexRoute' => $this->productIndexRouteName(),
+        ]);
     }
 
     public function update(Request $request, Barang $barang): RedirectResponse
@@ -91,7 +100,7 @@ class BarangController extends Controller
             $barang->update($validated);
         }
 
-        return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui.');
+        return redirect()->route($this->productIndexRouteName())->with('success', 'Data barang berhasil diperbarui.');
     }
 
     // Input stok masuk / penyesuaian stok langsung
@@ -110,7 +119,7 @@ class BarangController extends Controller
             $pesan = "Stok {$barang->nama_barang} berhasil diatur menjadi {$request->jumlah} {$barang->satuan}.";
         }
 
-        return redirect()->route('barang.index')->with('success', $pesan);
+        return redirect()->route($this->productIndexRouteName())->with('success', $pesan);
     }
 
     public function destroy(Barang $barang): RedirectResponse
@@ -126,6 +135,11 @@ class BarangController extends Controller
             Storage::disk('public')->delete($gambar);
         }
 
-        return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
+        return redirect()->route($this->productIndexRouteName())->with('success', 'Data barang berhasil dihapus.');
+    }
+
+    private function productIndexRouteName(): string
+    {
+        return session('employee_role') === 'owner' ? 'owner.barang.index' : 'employee.barang.index';
     }
 }

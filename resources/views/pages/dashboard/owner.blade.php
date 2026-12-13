@@ -28,7 +28,7 @@
             </div>
         </section>
         <section class="rounded-xl bg-white p-5">
-            <div class="flex items-center justify-between gap-3"><h2 class="text-base font-semibold">Perlu restock segera</h2><a href="{{ route('barang.index', ['view' => 'stock']) }}" class="rounded-lg border border-bina-line px-4 py-2 text-xs font-semibold">Buka gudang →</a></div>
+            <div class="flex items-center justify-between gap-3"><h2 class="text-base font-semibold">Perlu restock segera</h2><a href="{{ route('owner.barang.index', ['view' => 'stock']) }}" class="rounded-lg border border-bina-line px-4 py-2 text-xs font-semibold">Buka gudang →</a></div>
             <div class="mt-4 overflow-x-auto">
                 <table class="w-full min-w-[540px] text-left text-xs">
                     <thead><tr class="border-b border-bina-line text-[10px] text-bina-muted"><th class="py-3 font-medium">Produk</th><th class="py-3 font-medium">Stok tersedia</th><th class="py-3 font-medium">Minimum</th><th class="py-3 font-medium">Rekomendasi</th></tr></thead>

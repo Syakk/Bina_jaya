@@ -27,7 +27,7 @@ class BarangImageTest extends TestCase
                 'stok' => 10,
                 'stok_minimum' => 2,
                 'gambar' => UploadedFile::fake()->image('produk.png'),
-            ])->assertRedirect(route('barang.index'));
+            ])->assertRedirect(route('owner.barang.index'));
 
         $barang = Barang::query()->firstOrFail();
         $this->assertNotNull($barang->gambar);
@@ -35,7 +35,7 @@ class BarangImageTest extends TestCase
 
         $url = Storage::disk('public')->url($barang->gambar);
         $this->withSession(['employee_role' => 'employee'])
-            ->get(route('barang.index'))
+            ->get(route('employee.barang.index'))
             ->assertOk()
             ->assertSee($url);
 

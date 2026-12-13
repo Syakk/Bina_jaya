@@ -63,18 +63,18 @@ class EmployeeAccessTest extends TestCase
     public function test_employee_workspace_pages_render_with_an_empty_database(): void
     {
         $this->withSession(['employee_role' => 'employee'])
-            ->get(route('barang.index'))
+            ->get(route('employee.barang.index'))
             ->assertOk()
             ->assertSee('Belum ada data barang.')
             ->assertDontSee('TailAdmin - Laravel Dashboard Template');
 
         $this->get(route('barang.create'))->assertOk();
 
-        $this->get(route('transaksi.index'))
+        $this->get(route('employee.transaksi.index'))
             ->assertOk()
             ->assertSee('Belum ada transaksi tercatat.');
 
-        $this->get(route('transaksi.create'))
+        $this->get(route('employee.transaksi.create'))
             ->assertOk()
             ->assertSee('Kasir digital');
     }

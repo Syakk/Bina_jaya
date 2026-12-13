@@ -11,14 +11,14 @@
                 ],
                 [
                     'name' => 'Manajemen Stok',
-                    'route' => route('barang.index'),
-                    'active' => request()->routeIs('barang.*'),
+                    'route' => route(session('employee_role') === 'owner' ? 'owner.barang.index' : 'employee.barang.index'),
+                    'active' => request()->routeIs('owner.barang.index', 'employee.barang.index'),
                     'icon' => '<svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>',
                 ],
                 [
                     'name' => 'Transaksi Keluar',
-                    'route' => route('transaksi.index'),
-                    'active' => request()->routeIs('transaksi.*'),
+                    'route' => route(session('employee_role') === 'owner' ? 'owner.transaksi.index' : 'employee.transaksi.index'),
+                    'active' => request()->routeIs('owner.transaksi.index', 'employee.transaksi.index'),
                     'icon' => '<svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>',
                 ],
             ],

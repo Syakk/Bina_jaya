@@ -15,7 +15,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => $request->routeIs(
             'dashboard',
             'employee.orders*',
+            'owner.orders',
+            'owner.transaksi.index',
+            'employee.transaksi.index',
+            'owner.transaksi.*',
+            'employee.transaksi.*',
             'reports.*',
+            'owner.barang.index',
+            'employee.barang.index',
             'barang.*',
             'transaksi.*',
         ) ? route('employee.login') : route('store.account'));

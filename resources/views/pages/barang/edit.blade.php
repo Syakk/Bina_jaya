@@ -29,7 +29,7 @@
                     @error('gambar')<p class="mt-1 text-xs text-bina-danger">{{ $message }}</p>@enderror
                 </div>
                 <p class="text-xs text-bina-orange">Harga jual yang diperbarui akan digunakan pada penjualan berikutnya.</p>
-                <div class="flex flex-wrap justify-end gap-3"><a href="{{ route('barang.index') }}" class="inline-flex h-10 items-center rounded-lg border border-bina-line px-5 text-xs font-semibold">Batal</a><button class="h-10 rounded-lg bg-bina-orange px-6 text-xs font-semibold text-white">Simpan perubahan</button></div>
+                <div class="flex flex-wrap justify-end gap-3"><a href="{{ route($productIndexRoute) }}" class="inline-flex h-10 items-center rounded-lg border border-bina-line px-5 text-xs font-semibold">Batal</a><button class="h-10 rounded-lg bg-bina-orange px-6 text-xs font-semibold text-white">Simpan perubahan</button></div>
             </form>
         </section>
     </div>

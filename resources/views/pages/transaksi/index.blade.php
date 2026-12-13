@@ -11,7 +11,7 @@
 
     <x-common.component-card title="Daftar Transaksi Keluar">
         <div class="mb-5 flex justify-end">
-            <a href="{{ route('transaksi.create') }}"
+            <a href="{{ route($cashierCreateRoute) }}"
                 class="inline-flex h-10 items-center justify-center rounded-lg bg-bina-orange px-4 text-sm font-medium text-white hover:bg-[#c84d1e]">
                 + Catat Transaksi Baru
             </a>

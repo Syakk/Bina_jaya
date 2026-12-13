@@ -10,7 +10,7 @@
     @endif
 
     <x-common.component-card title="Form Transaksi (Otomatis Potong Stok)">
-        <form action="{{ route('transaksi.store') }}" method="POST"
+        <form action="{{ route($cashierStoreRoute) }}" method="POST"
             x-data="{
                 items: [{ barang_id: '', jumlah: 1 }],
                 addItem() { this.items.push({ barang_id: '', jumlah: 1 }); },
@@ -72,7 +72,7 @@
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-4">
-                <a href="{{ route('transaksi.index') }}"
+                <a href="{{ route($transactionIndexRoute) }}"
                     class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-300">
                     Batal
                 </a>
