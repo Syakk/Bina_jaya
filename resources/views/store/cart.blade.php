@@ -26,7 +26,7 @@
                 <strong class="w-full text-right sm:w-auto">Rp{{ number_format($subtotal, 0, ',', '.') }}</strong>
             </article>
         @empty
-            <div class="rounded-xl border border-bina-line bg-white p-8 text-center">
+            <div data-empty-state class="rounded-xl border border-bina-line bg-white p-8 text-center">
                 <p class="font-semibold">Keranjang Anda masih kosong.</p>
                 <a href="{{ route('store.catalog') }}" class="mt-4 inline-block rounded-lg bg-bina-orange px-5 py-3 font-semibold text-white">Jelajahi katalog</a>
             </div>

@@ -47,7 +47,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-8 text-center text-gray-500 dark:text-gray-400">
+                            <td data-empty-state colspan="5" class="py-8 text-center text-gray-500 dark:text-gray-400">
                                 Belum ada transaksi tercatat.
                             </td>
                         </tr>

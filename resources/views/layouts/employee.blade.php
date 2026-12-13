@@ -11,13 +11,13 @@
 </head>
 <body class="min-h-screen bg-bina-canvas font-bina text-bina-ink antialiased" x-data="{ employeeMenuOpen: false }">
     <div class="min-h-screen lg:flex">
-        <div x-cloak x-show="employeeMenuOpen" @click="employeeMenuOpen = false" class="fixed inset-0 z-40 bg-bina-ink/55 lg:hidden"></div>
+        <div x-cloak x-show="employeeMenuOpen" x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="employeeMenuOpen = false" class="fixed inset-0 z-40 bg-bina-ink/55 lg:hidden"></div>
         @include('layouts.employee-sidebar')
 
         <div class="min-w-0 flex-1 lg:ms-[248px]">
             @include('layouts.employee-header')
 
-            <main class="mx-auto w-full max-w-[1440px] p-5 sm:p-6 lg:px-8 lg:py-7">
+            <main class="bj-page-content bj-page-enter mx-auto w-full max-w-[1440px] p-5 sm:p-6 lg:px-8 lg:py-7">
                 @if (session('success'))
                     <div role="status" class="mb-5 rounded-lg border border-bina-success/20 bg-bina-success-soft px-4 py-3 text-sm font-medium text-bina-success">{{ session('success') }}</div>
                 @endif

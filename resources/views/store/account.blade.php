@@ -97,7 +97,7 @@
                     <a class="ml-4 inline-block text-sm font-semibold text-bina-muted" href="{{ route('store.receipt', $order->public_id) }}">Lihat struk digital</a>
                 </article>
             @empty
-                <p class="mt-4 rounded-lg bg-bina-canvas p-4 text-sm text-bina-muted">Belum ada pesanan di akun ini. Pesanan Anda akan muncul di sini.</p>
+                <p data-empty-state class="mt-4 rounded-lg bg-bina-canvas p-4 text-sm text-bina-muted">Belum ada pesanan di akun ini. Pesanan Anda akan muncul di sini.</p>
             @endforelse
             {{ $orders->links() }}
         </section>

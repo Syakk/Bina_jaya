@@ -34,11 +34,11 @@
                 @error('phone')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
             </label>
         </div>
-        <label x-show="fulfillment === 'delivery'" x-cloak class="block text-sm font-semibold">Alamat pengiriman
+        <label x-show="fulfillment === 'delivery'" x-transition.opacity.duration.150ms x-cloak class="block text-sm font-semibold">Alamat pengiriman
             <textarea name="address" rows="3" autocomplete="street-address" :required="fulfillment === 'delivery'" :disabled="fulfillment !== 'delivery'" class="mt-2 w-full rounded-lg border border-bina-line p-3 font-normal">{{ old('address', $profile['address'] ?? session('store_profile.address')) }}</textarea>
             @error('address')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
         </label>
-        <div x-show="fulfillment === 'pickup'" x-cloak class="rounded-lg bg-bina-canvas p-4 text-sm">
+        <div x-show="fulfillment === 'pickup'" x-transition.opacity.duration.150ms x-cloak class="rounded-lg bg-bina-canvas p-4 text-sm">
             <strong class="block">Ambil di Bina Jaya Bangunan</strong>
             <p class="mt-2 text-bina-muted">Senin–Sabtu, 07.00–17.00 WIB</p>
             <p class="mt-2 text-bina-muted">Kami akan memberi tahu saat pesanan siap diambil.</p>
@@ -53,9 +53,9 @@
                     </label>
                 @endforeach
             </div>
-            <p x-show="payment === 'transfer'" class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Instruksi transfer dan unggah bukti tersedia setelah pesanan dibuat.</p>
-            <p x-show="payment === 'qris'" class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Instruksi pembayaran QRIS tersedia setelah pesanan dibuat.</p>
-            <p x-show="payment === 'cash'" class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Pembayaran tunai dilakukan di toko saat pengambilan atau konfirmasi.</p>
+            <p x-show="payment === 'transfer'" x-transition.opacity.duration.150ms class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Instruksi transfer dan unggah bukti tersedia setelah pesanan dibuat.</p>
+            <p x-show="payment === 'qris'" x-transition.opacity.duration.150ms class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Instruksi pembayaran QRIS tersedia setelah pesanan dibuat.</p>
+            <p x-show="payment === 'cash'" x-transition.opacity.duration.150ms class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Pembayaran tunai dilakukan di toko saat pengambilan atau konfirmasi.</p>
             @error('payment')<p class="mt-2 text-sm text-bina-danger">{{ $message }}</p>@enderror
         </fieldset>
     </section>

@@ -7,7 +7,7 @@
 
 <div class="mt-7 overflow-x-auto rounded-xl border border-bina-line bg-white">
     @if($products->isEmpty())
-        <div class="p-8">
+        <div data-empty-state class="p-8">
             <h2 class="font-semibold">Pilih material yang ingin dibandingkan.</h2>
             <p class="mt-2 text-sm text-bina-muted">Tambahkan produk ke daftar perbandingan dari katalog atau halaman detail.</p>
             <a href="{{ route('store.catalog') }}" class="mt-5 inline-block rounded-lg bg-bina-orange px-5 py-3 text-sm font-semibold text-white">Pilih dari katalog</a>

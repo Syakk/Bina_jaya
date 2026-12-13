@@ -9,7 +9,7 @@
             <div><h1 class="text-[26px] font-bold leading-tight sm:text-[30px]">Ringkasan usaha</h1><p class="mt-2 text-sm text-bina-muted">Kondisi toko berdasarkan catatan transaksi dan persediaan.</p></div>
             <a href="{{ route('reports.sales') }}" class="inline-flex h-11 items-center justify-center rounded-lg bg-bina-orange px-5 text-xs font-semibold text-white">Lihat laporan →</a>
         </div>
-        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section data-stagger-cards class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ([['Omzet hari ini', 'Rp'.number_format($omzetHariIni, 0, ',', '.')], ['Transaksi hari ini', number_format($transaksiHariIni)], ['Pesanan diproses', number_format($pesananDiproses)], ['Stok di bawah minimum', number_format($barangMenipis->count()).' SKU']] as [$label, $value])
                 <article class="min-h-[116px] rounded-[10px] bg-white p-5"><p class="text-xs text-bina-muted">{{ $label }}</p><p class="mt-3 text-[24px] font-bold leading-tight">{{ $value }}</p></article>
             @endforeach
@@ -36,7 +36,7 @@
                         @forelse ($barangMenipis as $barang)
                             <tr class="border-b border-bina-line last:border-0"><td class="py-3">{{ $barang->nama_barang }}</td><td class="py-3">{{ $barang->stok }} {{ $barang->satuan }}</td><td class="py-3">{{ $barang->stok_minimum }} {{ $barang->satuan }}</td><td class="py-3 text-bina-orange">Restock {{ max($barang->stok_minimum * 2 - $barang->stok, $barang->stok_minimum) }} {{ $barang->satuan }}</td></tr>
                         @empty
-                            <tr><td colspan="4" class="py-7 text-center text-bina-muted">Tidak ada stok yang berada di bawah batas minimum.</td></tr>
+                            <tr><td data-empty-state colspan="4" class="py-7 text-center text-bina-muted">Tidak ada stok yang berada di bawah batas minimum.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

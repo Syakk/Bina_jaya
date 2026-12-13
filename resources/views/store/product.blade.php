@@ -69,7 +69,7 @@
                 <a href="{{ route('store.product', $alternative) }}" class="rounded-lg border border-bina-line px-4 py-2 text-xs font-semibold">Lihat produk</a>
             </article>
         @empty
-            <p class="mt-4 border-t border-bina-line pt-4 text-sm text-bina-muted">Belum ada material alternatif yang tercatat di katalog.</p>
+            <p data-empty-state class="mt-4 border-t border-bina-line pt-4 text-sm text-bina-muted">Belum ada material alternatif yang tercatat di katalog.</p>
         @endforelse
     </section>
 </div>

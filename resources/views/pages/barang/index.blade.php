@@ -30,7 +30,7 @@
         @if (session('error'))<div role="alert" class="rounded-lg border border-bina-danger/20 bg-bina-danger-soft px-4 py-3 text-sm text-bina-danger">{{ session('error') }}</div>@endif
 
         @if ($stockView)
-            <section class="grid gap-4 md:grid-cols-3">
+            <section data-stagger-cards class="grid gap-4 md:grid-cols-3">
                 <article class="rounded-[10px] bg-white p-4"><p class="text-[11px] text-bina-muted">SKU aktif</p><p class="mt-2 text-2xl font-bold">{{ number_format($totalProducts) }}</p><p class="mt-1 text-[10px] text-bina-muted">Produk dalam katalog</p></article>
                 <article class="rounded-[10px] bg-white p-4"><p class="text-[11px] text-bina-muted">Di bawah minimum</p><p class="mt-2 text-2xl font-bold">{{ number_format($minimumStockCount) }} SKU</p><p class="mt-1 text-[10px] text-bina-muted">Prioritaskan restock</p></article>
                 <article class="rounded-[10px] bg-white p-4"><p class="text-[11px] text-bina-muted">Total persediaan</p><p class="mt-2 text-2xl font-bold">{{ number_format($totalStock) }} unit</p><p class="mt-1 text-[10px] text-bina-muted">Gabungan seluruh barang</p></article>
@@ -74,7 +74,7 @@
                                 </div></td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="py-10 text-center"><p class="text-sm font-semibold">Belum ada data barang.</p><p class="mt-1 text-xs text-bina-muted">Tambahkan produk melalui formulir agar muncul di inventaris toko.</p></td></tr>
+                            <tr><td data-empty-state colspan="5" class="py-10 text-center"><p class="text-sm font-semibold">Belum ada data barang.</p><p class="mt-1 text-xs text-bina-muted">Tambahkan produk melalui formulir agar muncul di inventaris toko.</p></td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -82,8 +82,8 @@
             <div class="mt-5">{{ $barangs->links() }}</div>
         </section>
 
-        <div x-cloak x-show="stokModalOpen" class="fixed inset-0 z-[100] grid place-items-center bg-bina-ink/55 p-4" @keydown.escape.window="stokModalOpen = false">
-            <section @click.outside="stokModalOpen = false" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title" class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+        <div x-cloak x-show="stokModalOpen" x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-[100] grid place-items-center bg-bina-ink/55 p-4" @keydown.escape.window="stokModalOpen = false">
+            <section x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" @click.outside="stokModalOpen = false" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title" class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
                 <h2 id="stock-modal-title" class="text-lg font-semibold">Penyesuaian stok</h2>
                 <p class="mt-2 text-sm text-bina-muted"><span x-text="selectedBarang.nama"></span> · stok saat ini <span x-text="selectedBarang.stok + ' ' + selectedBarang.satuan"></span></p>
                 <form :action="'{{ url('/barang') }}/' + selectedBarang.id + '/stok'" method="POST" class="mt-5 space-y-4">@csrf @method('PATCH')

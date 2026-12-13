@@ -48,18 +48,18 @@
         </aside>
 
         <section class="min-w-0">
-            <p class="mb-4 text-sm text-bina-muted">Menampilkan {{ $products->total() + $outOfStock->count() }} material</p>
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <p data-reveal="result-count" class="mb-4 text-sm text-bina-muted">Menampilkan <span data-result-count data-count="{{ $products->total() + $outOfStock->count() }}">{{ $products->total() + $outOfStock->count() }}</span> material</p>
+            <div class="bj-product-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @forelse($products as $product)
                     <x-store.product-card :product="['slug' => $product->id, 'name' => $product->nama_barang, 'category' => $product->kategori ?: 'Material bangunan', 'price' => $product->harga_jual, 'unit' => $product->satuan, 'stock' => $product->stok, 'image' => $product->store_image]" />
                 @empty
-                    @if($outOfStock->isEmpty())<p class="rounded-xl border border-bina-line bg-white p-6 sm:col-span-2 xl:col-span-3">Tidak ada produk yang cocok dengan filter ini.</p>@endif
+                    @if($outOfStock->isEmpty())<p data-empty-state class="rounded-xl border border-bina-line bg-white p-6 sm:col-span-2 xl:col-span-3">Tidak ada produk yang cocok dengan filter ini.</p>@endif
                 @endforelse
             </div>
             @if($outOfStock->isNotEmpty())
-                <div class="mt-4 space-y-3">
+                <div class="bj-product-grid mt-4 space-y-3">
                     @foreach($outOfStock as $product)
-                        <article class="flex flex-wrap items-center gap-4 rounded-xl border border-bina-line bg-white p-4 sm:p-5">
+                        <article data-reveal="product" class="flex flex-wrap items-center gap-4 rounded-xl border border-bina-line bg-white p-4 sm:p-5">
                             <a href="{{ route('store.product', $product) }}" class="block rounded-lg bg-bina-canvas p-2"><img src="{{ $product->store_image }}" alt="{{ $product->nama_barang }}" class="size-20 object-contain"></a>
                             <div class="min-w-40 flex-1"><p class="text-[10px] font-semibold tracking-wide text-bina-muted">{{ strtoupper($product->kategori ?: 'MATERIAL BANGUNAN') }}</p><a href="{{ route('store.product', $product) }}" class="mt-1 block font-semibold">{{ $product->nama_barang }}</a><span class="mt-2 inline-flex rounded-md bg-bina-danger-soft px-2.5 py-1 text-xs font-semibold text-bina-danger">Stok habis</span><p class="mt-1 text-xs text-bina-muted">Cek alternatif dengan spesifikasi setara.</p></div>
                             <a href="{{ route('store.product', $product) }}" class="rounded-lg bg-bina-sand px-5 py-3 text-sm font-semibold text-bina-orange">Lihat alternatif <span aria-hidden="true">→</span></a>

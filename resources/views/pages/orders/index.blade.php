@@ -28,7 +28,7 @@
                             <p class="mt-1 text-[10px] font-semibold text-bina-orange">{{ $order->status }}</p>
                         </a>
                     @empty
-                        <p class="rounded-lg bg-[#f7f8fa] px-4 py-8 text-center text-xs text-bina-muted">Belum ada pesanan untuk filter ini.</p>
+                        <p data-empty-state class="rounded-lg bg-[#f7f8fa] px-4 py-8 text-center text-xs text-bina-muted">Belum ada pesanan untuk filter ini.</p>
                     @endforelse
                 </div>
                 <div class="mt-4">{{ $orders->links() }}</div>

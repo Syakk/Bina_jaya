@@ -13,7 +13,7 @@
             <a href="{{ route('transaksi.create') }}" class="inline-flex h-11 items-center justify-center rounded-lg bg-bina-orange px-5 text-xs font-semibold text-white hover:bg-[#c84d1e]">+ Transaksi baru</a>
         </div>
 
-        <section aria-label="Ringkasan pesanan" class="grid gap-4 md:grid-cols-3">
+        <section aria-label="Ringkasan pesanan" data-stagger-cards class="grid gap-4 md:grid-cols-3">
             @foreach ([['Pesanan masuk', $pesananMasuk, 'Online yang perlu disiapkan'], ['Siap diambil', $pesananSiap, 'Menunggu pelanggan'], ['Dalam pengiriman', $pesananDikirim, 'Pesanan sedang diantar']] as [$label, $value, $note])
                 <article class="min-h-[116px] rounded-[10px] bg-white p-5">
                     <p class="text-xs font-medium text-bina-muted">{{ $label }}</p>
@@ -47,7 +47,7 @@
                                 <td class="py-4 text-xs font-semibold text-bina-orange">{{ $order->status }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="py-8 text-center text-xs text-bina-muted">Belum ada pesanan online. Pesanan pelanggan akan muncul di sini.</td></tr>
+                            <tr><td data-empty-state colspan="4" class="py-8 text-center text-xs text-bina-muted">Belum ada pesanan online. Pesanan pelanggan akan muncul di sini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

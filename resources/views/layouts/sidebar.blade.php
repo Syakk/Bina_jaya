@@ -41,7 +41,7 @@
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white font-bold text-lg">
                 BJ
             </div>
-            <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered \vert{}\vert{}$store.sidebar.isMobileOpen"
+            <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered \vert{}\vert{}$store.sidebar.isMobileOpen" x-transition.opacity.duration.150ms
                 class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
                 Bina Jaya
             </span>
@@ -56,10 +56,10 @@
                     <div>
                         <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider flex leading-[20px] text-gray-400"
                             :class="(!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ? 'lg:justify-center' : 'justify-start'">
-                            <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered \vert{}\vert{}$store.sidebar.isMobileOpen">
+                            <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered \vert{}\vert{}$store.sidebar.isMobileOpen" x-transition.opacity.duration.150ms>
                                 {{ $group['title'] }}
                             </span>
-                            <span x-show="!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen">
+                            <span x-show="!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen" x-transition.opacity.duration.150ms>
                                 •••
                             </span>
                         </h2>
@@ -69,6 +69,7 @@
                                 <li>
                                     <a href="{{ $item['route'] }}"
                                         class="menu-item group {{ $item['active'] ? 'menu-item-active' : 'menu-item-inactive' }}"
+                                        @if ($item['active']) aria-current="page" @endif
                                         :class="(!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ? 'xl:justify-center' : 'justify-start'">
                                         <span class="{{ $item['active'] ? 'menu-item-icon-active' : 'menu-item-icon-inactive' }}">
                                             {!! $item['icon'] !!}

@@ -124,7 +124,7 @@
 
 </head>
 
-<body x-data>
+<body class="bj-page-enter" x-data>
 
     <!-- Apply dark mode immediately to prevent flash -->
     <script>
