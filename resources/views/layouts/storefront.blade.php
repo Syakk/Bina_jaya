@@ -8,10 +8,10 @@
     @vite(['resources/css/app.css', 'resources/js/storefront.js'])
 </head>
 <body class="min-h-screen font-bina text-bina-ink antialiased">
-    <header class="sticky top-0 z-40 border-b border-bina-line bg-white">
+    <header x-data="{ mobileNavOpen: false }" @keydown.escape.window="if (mobileNavOpen) { mobileNavOpen = false; $refs.mobileNavToggle.focus(); }" class="sticky top-0 z-40 border-b border-bina-line bg-white">
         <div class="mx-auto flex min-h-[84px] max-w-[1440px] items-center justify-between gap-5 px-5 md:px-10 lg:px-16">
             <a href="{{ route('store.home') }}" class="shrink-0"><img src="{{ asset('assets/figma/bina-jaya-logo.png') }}" alt="Bina Jaya Bangunan" class="h-9 w-[190px] object-contain"></a>
-            <button class="rounded-lg border border-bina-line p-2 md:hidden" aria-label="Buka navigasi" @click="$dispatch('store-nav-toggle')">☰</button>
+            <button x-ref="mobileNavToggle" type="button" class="rounded-lg border border-bina-line p-2 md:hidden" aria-controls="store-mobile-nav" :aria-expanded="mobileNavOpen" :aria-label="mobileNavOpen ? 'Tutup navigasi' : 'Buka navigasi'" @click="mobileNavOpen = !mobileNavOpen">☰</button>
             <nav class="bj-store-nav hidden items-center gap-8 text-sm font-semibold md:flex">
                 <a href="{{ route('store.home') }}" @if (request()->routeIs('store.home')) aria-current="page" @endif class="{{ request()->routeIs('store.home') ? 'text-bina-orange' : 'text-bina-muted hover:text-bina-orange' }}">Beranda</a>
                 <a href="{{ route('store.catalog') }}" @if (request()->routeIs('store.catalog', 'store.product')) aria-current="page" @endif class="{{ request()->routeIs('store.catalog', 'store.product') ? 'text-bina-orange' : 'text-bina-muted hover:text-bina-orange' }}">Katalog produk</a>
@@ -22,7 +22,7 @@
                 <a href="{{ route('store.account') }}" class="rounded-lg border border-bina-line px-4 py-3 text-sm font-semibold">@auth Akun saya @else Masuk / Daftar @endauth</a>
             </div>
         </div>
-        <nav x-data="{ open: false }" @store-nav-toggle.window="open = !open" x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-1" x-cloak class="space-y-3 border-t border-bina-line bg-white px-5 py-4 md:hidden">
+        <nav id="store-mobile-nav" x-show="mobileNavOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-1" x-cloak class="space-y-3 border-t border-bina-line bg-white px-5 py-4 md:hidden">
             <a class="block" href="{{ route('store.home') }}">Beranda</a><a class="block" href="{{ route('store.catalog') }}">Katalog produk</a><a class="block" href="{{ route('store.compare') }}">Bandingkan</a><a class="block" href="{{ route('store.cart') }}">Keranjang</a><a class="block" href="{{ route('store.account') }}">@auth Akun saya @else Masuk / Daftar @endauth</a>
         </nav>
     </header>

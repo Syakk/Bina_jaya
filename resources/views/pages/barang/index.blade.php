@@ -26,9 +26,6 @@
             </div>
         </div>
 
-        @if (session('success'))<div role="status" class="rounded-lg border border-bina-success/20 bg-bina-success-soft px-4 py-3 text-sm text-bina-success">{{ session('success') }}</div>@endif
-        @if (session('error'))<div role="alert" class="rounded-lg border border-bina-danger/20 bg-bina-danger-soft px-4 py-3 text-sm text-bina-danger">{{ session('error') }}</div>@endif
-
         @if ($stockView)
             <section data-stagger-cards class="grid gap-4 md:grid-cols-3">
                 <article class="rounded-[10px] bg-white p-4"><p class="text-[11px] text-bina-muted">SKU aktif</p><p class="mt-2 text-2xl font-bold">{{ number_format($totalProducts) }}</p><p class="mt-1 text-[10px] text-bina-muted">Produk dalam katalog</p></article>

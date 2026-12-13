@@ -6,24 +6,25 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
 class CustomerAccessController extends Controller
 {
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
+        $credentials = Validator::make($request->all(), [
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
             'remember' => ['sometimes', 'boolean'],
-        ]);
+        ])->validateWithBag('login');
 
         if (! Auth::attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
             'role' => 'customer',
         ], $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'], 'login')->onlyInput('email');
         }
 
         $request->session()->regenerate();
@@ -33,13 +34,13 @@ class CustomerAccessController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:190', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:500'],
             'password' => ['required', 'confirmed', Password::min(8)],
-        ]);
+        ])->validateWithBag('register');
 
         $user = User::query()->create([
             'name' => $validated['name'],

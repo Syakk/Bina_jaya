@@ -218,7 +218,6 @@ class StorefrontController extends Controller
 
             return $order;
         });
-        $request->session()->put('store_latest_order', $order->public_id);
         $request->session()->put('store_cart', []);
 
         return redirect()->route('store.status', $order->public_id)->with('success', 'Pesanan berhasil dibuat.');
@@ -240,23 +239,23 @@ class StorefrontController extends Controller
 
     public function account(Request $request): View
     {
-        $request->validate(['order' => ['nullable', 'string', 'max:36']]);
-        $orderCode = trim((string) $request->query('order', ''));
-        $orders = StoreOrder::query()
-            ->with('items')
-            ->when($request->user(), fn ($query, $user) => $query->where('user_id', $user->id))
-            ->when(! $request->user() && $orderCode !== '', fn ($query) => $query->where('public_id', $orderCode))
-            ->when(! $request->user() && $orderCode === '', fn ($query) => $query->where('public_id', $request->session()->get('store_latest_order')))
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-
-        $profile = $request->session()->get('store_profile', []);
-        if ($request->user()) {
-            $profile = $request->user()->only(['name', 'email', 'phone', 'address']);
+        $user = $request->user();
+        $orders = null;
+        if ($user !== null) {
+            $orders = StoreOrder::query()
+                ->with('items')
+                ->where('user_id', $user->id)
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
         }
 
-        return view('store.account', compact('orders', 'profile', 'orderCode'));
+        $profile = $request->session()->get('store_profile', []);
+        if ($user !== null) {
+            $profile = $user->only(['name', 'email', 'phone', 'address']);
+        }
+
+        return view('store.account', compact('orders', 'profile'));
     }
 
     public function saveAccount(Request $request): RedirectResponse
