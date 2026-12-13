@@ -20,6 +20,7 @@ Route::middleware(EnsureEmployee::class)->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/pesanan-online', [EmployeeOrderController::class, 'index'])->name('employee.orders');
     Route::patch('/pesanan-online/{order}', [EmployeeOrderController::class, 'update'])->name('employee.orders.update');
+    Route::get('/pesanan-online/{order}/bukti-pembayaran', [EmployeeOrderController::class, 'paymentProof'])->name('employee.orders.payment-proof');
     Route::get('/laporan', [SalesReportController::class, 'index'])->name('reports.sales');
     Route::get('/laporan/pratinjau', [SalesReportController::class, 'preview'])->name('reports.preview');
     Route::get('/laporan/ekspor', [SalesReportController::class, 'export'])->name('reports.export');
@@ -36,9 +37,11 @@ Route::post('/keranjang/{product}', [StorefrontController::class, 'addCart'])->n
 Route::patch('/keranjang/{product}', [StorefrontController::class, 'updateCart'])->name('store.cart.update');
 Route::get('/checkout', [StorefrontController::class, 'checkout'])->middleware('auth')->name('store.checkout');
 Route::post('/checkout', [StorefrontController::class, 'placeOrder'])->middleware('auth')->name('store.order.store');
-Route::get('/pesanan/{order}', [StorefrontController::class, 'status'])->name('store.status');
-Route::get('/pesanan/{order}/bukti', [StorefrontController::class, 'receipt'])->name('store.receipt');
-Route::post('/pesanan/{order}/bukti-pembayaran', [StorefrontController::class, 'uploadProof'])->name('store.payment-proof');
+Route::get('/pesanan/{order}', [StorefrontController::class, 'status'])->middleware('auth')->name('store.status');
+Route::get('/pesanan/{order}/bukti', [StorefrontController::class, 'receipt'])->middleware('auth')->name('store.receipt');
+Route::post('/pesanan/{order}/bukti-pembayaran', [StorefrontController::class, 'uploadProof'])->middleware('auth')->name('store.payment-proof');
+Route::get('/akun/masuk', [CustomerAccessController::class, 'showLogin'])->name('login');
+Route::get('/akun/daftar', [CustomerAccessController::class, 'showRegister'])->name('store.register.show');
 Route::get('/akun', [StorefrontController::class, 'account'])->name('store.account');
 Route::post('/akun/masuk', [CustomerAccessController::class, 'login'])->middleware('throttle:6,1')->name('store.login');
 Route::post('/akun/daftar', [CustomerAccessController::class, 'register'])->middleware('throttle:6,1')->name('store.register');

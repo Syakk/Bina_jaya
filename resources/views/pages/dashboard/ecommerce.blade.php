@@ -13,8 +13,8 @@
             <a href="{{ route('transaksi.create') }}" class="inline-flex h-11 items-center justify-center rounded-lg bg-bina-orange px-5 text-xs font-semibold text-white hover:bg-[#c84d1e]">+ Transaksi baru</a>
         </div>
 
-        <section aria-label="Ringkasan pesanan" data-stagger-cards class="grid gap-4 md:grid-cols-3">
-            @foreach ([['Pesanan masuk', $pesananMasuk, 'Online yang perlu disiapkan'], ['Siap diambil', $pesananSiap, 'Menunggu pelanggan'], ['Dalam pengiriman', $pesananDikirim, 'Pesanan sedang diantar']] as [$label, $value, $note])
+        <section aria-label="Ringkasan pesanan" data-stagger-cards class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            @foreach ([['Pesanan masuk', $pesananMasuk, 'Online yang perlu disiapkan'], ['Siap diambil', $pesananSiap, 'Menunggu serah terima di toko'], ['Dalam pengiriman', $pesananDikirim, 'Menunggu konfirmasi pegawai'], ['Selesai hari ini', $pesananSelesaiHariIni, 'Sudah diserahterimakan']] as [$label, $value, $note])
                 <article class="min-h-[116px] rounded-[10px] bg-white p-5">
                     <p class="text-xs font-medium text-bina-muted">{{ $label }}</p>
                     <p class="mt-2 text-[30px] font-bold leading-none">{{ number_format($value, 0, ',', '.') }}</p>

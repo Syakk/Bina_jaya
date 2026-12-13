@@ -6,11 +6,13 @@
 <p class="mt-2 text-bina-muted">Terima kasih, {{ $order->customer_name }}. Pantau persiapan material Anda dari halaman ini.</p>
 
 @php
-    $steps = ['Pesanan dibuat', 'Diproses', 'Siap diambil', 'Dikirim'];
+    $steps = $order->fulfillment === 'pickup'
+        ? ['Pesanan dibuat', 'Diproses', 'Siap diambil', 'Selesai']
+        : ['Pesanan dibuat', 'Diproses', 'Dikirim', 'Selesai'];
     $currentStep = match (strtolower($order->status)) {
         'diproses', 'dikonfirmasi' => 1,
-        'siap diambil' => 2,
-        'dikirim', 'selesai' => 3,
+        'siap diambil', 'dikirim' => 2,
+        'selesai' => 3,
         default => 0,
     };
     $paymentName = match($order->payment_method) { 'transfer' => 'Transfer bank', 'qris' => 'QRIS', default => 'Tunai di toko' };
@@ -31,7 +33,7 @@
                     </li>
                 @endforeach
             </ol>
-            <p class="mt-4 text-xs text-bina-muted">Status akan diperbarui oleh tim toko sesuai tahap pemenuhan.</p>
+            <p class="mt-4 text-xs text-bina-muted">{{ $order->fulfillment === 'pickup' ? 'Silakan ambil pesanan saat status siap diambil. Pegawai akan menandai selesai setelah barang diserahkan.' : 'Status akan diperbarui oleh tim toko sesuai tahap pengiriman.' }}</p>
         </section>
 
         <section class="rounded-xl border border-bina-line bg-white p-5 sm:p-6">
@@ -39,6 +41,9 @@
             <p class="mt-3 font-semibold text-bina-orange">{{ $order->fulfillment === 'pickup' ? 'Bawa sendiri' : 'Diantar toko' }}</p>
             <p class="mt-2 text-sm">{{ $order->customer_name }} · {{ $order->customer_phone }}</p>
             <p class="mt-2 text-sm text-bina-muted">{{ $order->delivery_address ?: 'Pesanan diambil di Bina Jaya Bangunan.' }}</p>
+            @if ($order->fulfillment === 'pickup' && $order->status === 'Selesai')
+                <p class="mt-5 rounded-lg bg-bina-success-soft p-3 text-sm font-semibold text-bina-success">Pegawai telah menandai pesanan selesai setelah barang diserahkan.</p>
+            @endif
         </section>
     </div>
 
@@ -50,9 +55,9 @@
         <p class="mt-1 text-3xl font-bold">{{ number_format($order->total_amount, 0, ',', '.') }}</p>
         <p class="mt-5 text-sm font-semibold">{{ $paymentName }}</p>
         <p class="mt-3 text-xs text-bina-muted">Status pembayaran</p>
-        <p class="mt-1 text-sm font-semibold {{ $order->payment_proof_path ? 'text-bina-orange' : 'text-bina-muted' }}">{{ $order->payment_proof_path ? 'Menunggu verifikasi toko' : ($order->payment_method === 'cash' ? 'Bayar saat di toko' : 'Menunggu pembayaran') }}</p>
+        <p class="mt-1 text-sm font-semibold {{ $order->payment_status === 'verified' ? 'text-bina-success' : (in_array($order->payment_status, ['submitted', 'rejected'], true) ? 'text-bina-orange' : 'text-bina-muted') }}">{{ $order->payment_status === 'verified' ? 'Pembayaran sudah diverifikasi toko' : ($order->payment_status === 'submitted' ? 'Bukti transfer diterima, menunggu verifikasi toko' : ($order->payment_status === 'rejected' ? 'Bukti ditolak. Silakan unggah ulang bukti transfer yang benar.' : ($order->payment_method === 'cash' ? 'Bayar saat di toko' : 'Menunggu pembayaran'))) }}</p>
 
-        @if($order->payment_method === 'transfer' && ! $order->payment_proof_path)
+        @if($order->payment_method === 'transfer' && in_array($order->payment_status, ['unpaid', 'rejected'], true))
             <form class="mt-5 border-t border-bina-line pt-4" method="POST" enctype="multipart/form-data" action="{{ route('store.payment-proof', $order->public_id) }}">
                 @csrf
                 <label class="block text-sm font-semibold" for="payment-proof">Unggah bukti transfer
@@ -63,7 +68,7 @@
                 <button class="mt-3 w-full rounded-lg border border-bina-line px-4 py-2.5 text-sm font-semibold">Kirim bukti transfer</button>
             </form>
         @elseif($order->payment_proof_path)
-            <p class="mt-4 rounded-lg bg-bina-sand p-3 text-xs leading-5 text-bina-muted">Bukti transfer tersimpan dan menunggu verifikasi.</p>
+            <p class="mt-4 rounded-lg bg-bina-sand p-3 text-xs leading-5 text-bina-muted">Bukti transfer tersimpan. {{ $order->payment_status === 'verified' ? 'Toko sudah memverifikasi pembayaran.' : 'Toko akan memeriksa pembayaran Anda.' }}</p>
         @endif
         <a href="{{ route('store.receipt', $order->public_id) }}" class="mt-5 block w-full rounded-lg border border-bina-line px-4 py-3 text-center text-sm font-semibold hover:border-bina-orange">Lihat bukti pesanan</a>
     </aside>

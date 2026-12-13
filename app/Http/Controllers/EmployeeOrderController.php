@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\StoreOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EmployeeOrderController extends Controller
 {
@@ -15,7 +17,7 @@ class EmployeeOrderController extends Controller
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
-            'status' => ['nullable', 'in:all,Pesanan dibuat,Diproses,Siap diambil,Dikirim,Selesai'],
+            'status' => ['nullable', 'in:all,Pesanan dibuat,Diproses,Siap diambil,Dikirim,Selesai,payment_pending'],
             'selected' => ['nullable', 'string', 'max:36'],
         ]);
         $query = StoreOrder::query()->with('items')->latest();
@@ -29,7 +31,9 @@ class EmployeeOrderController extends Controller
             });
         }
 
-        if (filled($filters['status'] ?? null) && $filters['status'] !== 'all') {
+        if (($filters['status'] ?? null) === 'payment_pending') {
+            $query->where('payment_status', 'submitted');
+        } elseif (filled($filters['status'] ?? null) && $filters['status'] !== 'all') {
             $query->where('status', $filters['status']);
         }
 
@@ -40,8 +44,9 @@ class EmployeeOrderController extends Controller
             ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status');
+        $paymentProofCount = StoreOrder::query()->where('payment_status', 'submitted')->count();
 
-        return view('pages.orders.index', compact('orders', 'selectedOrder', 'statusCounts'));
+        return view('pages.orders.index', compact('orders', 'selectedOrder', 'statusCounts', 'paymentProofCount'));
     }
 
     public function update(Request $request, StoreOrder $order): RedirectResponse
@@ -49,10 +54,41 @@ class EmployeeOrderController extends Controller
         abort_unless(in_array($request->session()->get('employee_role'), ['employee', 'owner'], true), 403);
 
         $validated = $request->validate([
-            'action' => ['required', 'in:prepare,ready,ship'],
+            'action' => ['required', 'in:prepare,ready,ship,complete-pickup,complete-delivery,verify-payment,reject-payment'],
         ]);
 
+        if (in_array($validated['action'], ['verify-payment', 'reject-payment'], true)) {
+            abort_unless($order->payment_method === 'transfer' && $order->payment_status === 'submitted' && $order->payment_proof_path, 422, 'Belum ada bukti transfer yang dapat diverifikasi.');
+            $paymentStatus = $validated['action'] === 'verify-payment' ? 'verified' : 'rejected';
+            $order->update(['payment_status' => $paymentStatus]);
+
+            $message = $paymentStatus === 'verified' ? 'Pembayaran berhasil diverifikasi.' : 'Bukti ditolak. Pelanggan dapat mengunggah bukti transfer yang benar.';
+
+            return redirect()->route('employee.orders', ['selected' => $order->public_id])->with('success', $message);
+        }
+
         $currentStatus = $order->status;
+        if (in_array($validated['action'], ['complete-pickup', 'complete-delivery'], true)) {
+            $isPickup = $validated['action'] === 'complete-pickup';
+            abort_unless(
+                $order->fulfillment === ($isPickup ? 'pickup' : 'delivery')
+                    && $currentStatus === ($isPickup ? 'Siap diambil' : 'Dikirim'),
+                422,
+                $isPickup ? 'Pesanan ambil sendiri harus berstatus siap sebelum diselesaikan.' : 'Pesanan harus berstatus dikirim sebelum dikonfirmasi selesai.'
+            );
+            abort_unless($order->payment_method !== 'transfer' || $order->payment_status === 'verified', 422, 'Pembayaran transfer harus diverifikasi sebelum pesanan diserahkan.');
+
+            $order->update([
+                'status' => 'Selesai',
+                'payment_status' => $order->payment_method === 'cash' ? 'verified' : $order->payment_status,
+            ]);
+
+            return redirect()->route('employee.orders', ['selected' => $order->public_id])->with('success', 'Pesanan ditandai selesai setelah diserahkan kepada pelanggan.');
+        }
+
+        if ($validated['action'] === 'prepare') {
+            abort_unless($order->payment_method !== 'transfer' || $order->payment_status === 'verified', 422, 'Verifikasi pembayaran transfer sebelum menyiapkan pesanan.');
+        }
         $nextStatus = match ($validated['action']) {
             'prepare' => 'Diproses',
             'ready' => 'Siap diambil',
@@ -73,5 +109,13 @@ class EmployeeOrderController extends Controller
 
         return redirect()->route('employee.orders', ['selected' => $order->public_id])
             ->with('success', 'Status pesanan diperbarui menjadi '.$nextStatus.'.');
+    }
+
+    public function paymentProof(Request $request, StoreOrder $order): StreamedResponse
+    {
+        abort_unless(in_array($request->session()->get('employee_role'), ['employee', 'owner'], true), 403);
+        abort_unless($order->payment_proof_path, 404);
+
+        return Storage::disk('local')->response($order->payment_proof_path);
     }
 }

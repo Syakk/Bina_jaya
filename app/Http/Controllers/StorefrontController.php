@@ -214,6 +214,7 @@ class StorefrontController extends Controller
                     'unit_price' => $product->harga_jual,
                     'subtotal' => $product->harga_jual * $quantity,
                 ]);
+                $product->decrement('stok', $quantity);
             }
 
             return $order;
@@ -225,21 +226,24 @@ class StorefrontController extends Controller
 
     public function status(string $order): View
     {
-        $order = StoreOrder::query()->with('items')->where('public_id', $order)->firstOrFail();
+        $order = StoreOrder::query()->with('items')->where('public_id', $order)->where('user_id', request()->user()->id)->firstOrFail();
 
         return view('store.status', compact('order'));
     }
 
     public function receipt(string $order): View
     {
-        $order = StoreOrder::query()->with('items')->where('public_id', $order)->firstOrFail();
+        $order = StoreOrder::query()->with('items')->where('public_id', $order)->where('user_id', request()->user()->id)->firstOrFail();
 
         return view('store.receipt', compact('order'));
     }
 
-    public function account(Request $request): View
+    public function account(Request $request): View|RedirectResponse
     {
         $user = $request->user();
+        if ($user === null) {
+            return redirect()->route('login');
+        }
         $orders = null;
         if ($user !== null) {
             $orders = StoreOrder::query()
@@ -274,13 +278,14 @@ class StorefrontController extends Controller
     public function uploadProof(Request $request, string $order): RedirectResponse
     {
         $validated = $request->validate(['payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120']]);
-        $storeOrder = StoreOrder::query()->where('public_id', $order)->firstOrFail();
+        $storeOrder = StoreOrder::query()->where('public_id', $order)->where('user_id', $request->user()->id)->firstOrFail();
         abort_unless($storeOrder->payment_method === 'transfer', 403);
+        abort_unless(in_array($storeOrder->payment_status, ['unpaid', 'rejected'], true), 422, 'Bukti pembayaran sedang diperiksa atau sudah diverifikasi.');
         $previousPath = $storeOrder->payment_proof_path;
         $proofPath = $validated['payment_proof']->store('payment-proofs', 'local');
 
         try {
-            if (! $storeOrder->update(['payment_proof_path' => $proofPath])) {
+            if (! $storeOrder->update(['payment_proof_path' => $proofPath, 'payment_status' => 'submitted'])) {
                 Storage::disk('local')->delete($proofPath);
 
                 abort(500, 'Bukti pembayaran tidak dapat disimpan.');

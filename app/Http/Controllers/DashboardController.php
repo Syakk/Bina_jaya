@@ -31,6 +31,7 @@ class DashboardController extends Controller
         $pesananMasuk = StoreOrder::query()->whereIn('status', ['Pesanan dibuat', 'Diproses'])->count();
         $pesananSiap = StoreOrder::query()->where('status', 'Siap diambil')->count();
         $pesananDikirim = StoreOrder::query()->where('status', 'Dikirim')->count();
+        $pesananSelesaiHariIni = StoreOrder::query()->where('status', 'Selesai')->whereDate('updated_at', now()->toDateString())->count();
         $pesananTerbaru = StoreOrder::query()->with('items')->latest()->limit(3)->get();
 
         return view('pages.dashboard.ecommerce', compact(
@@ -42,6 +43,7 @@ class DashboardController extends Controller
             'pesananMasuk',
             'pesananSiap',
             'pesananDikirim',
+            'pesananSelesaiHariIni',
             'pesananTerbaru'
         ));
     }
@@ -49,8 +51,10 @@ class DashboardController extends Controller
     private function ownerDashboard(): View
     {
         $today = now()->toDateString();
-        $omzetHariIni = Transaksi::query()->whereDate('tanggal', $today)->sum('total_harga');
-        $transaksiHariIni = Transaksi::query()->whereDate('tanggal', $today)->count();
+        $storeSalesToday = Transaksi::query()->whereDate('tanggal', $today);
+        $onlineSalesToday = StoreOrder::query()->whereDate('created_at', $today);
+        $omzetHariIni = (float) (clone $storeSalesToday)->sum('total_harga') + (float) (clone $onlineSalesToday)->sum('total_amount');
+        $transaksiHariIni = (clone $storeSalesToday)->count() + (clone $onlineSalesToday)->count();
         $pesananDiproses = StoreOrder::query()->whereIn('status', ['Pesanan dibuat', 'Diproses'])->count();
         $barangMenipis = Barang::query()
             ->whereColumn('stok', '<=', 'stok_minimum')
@@ -59,10 +63,12 @@ class DashboardController extends Controller
             ->get();
         $salesTrend = collect(range(6, 0))->map(function (int $daysAgo): array {
             $date = now()->subDays($daysAgo);
+            $storeRevenue = (float) Transaksi::query()->whereDate('tanggal', $date->toDateString())->sum('total_harga');
+            $onlineRevenue = (float) StoreOrder::query()->whereDate('created_at', $date->toDateString())->sum('total_amount');
 
             return [
                 'label' => $date->translatedFormat('d M'),
-                'total' => (float) Transaksi::query()->whereDate('tanggal', $date->toDateString())->sum('total_harga'),
+                'total' => $storeRevenue + $onlineRevenue,
             ];
         });
 

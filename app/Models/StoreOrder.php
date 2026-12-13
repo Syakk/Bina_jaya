@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StoreOrder extends Model
 {
-    protected $fillable = ['public_id', 'user_id', 'customer_name', 'customer_email', 'customer_phone', 'delivery_address', 'fulfillment', 'payment_method', 'status', 'total_amount', 'shipping_fee', 'payment_proof_path'];
+    protected $fillable = ['public_id', 'user_id', 'customer_name', 'customer_email', 'customer_phone', 'delivery_address', 'fulfillment', 'payment_method', 'status', 'total_amount', 'shipping_fee', 'payment_proof_path', 'payment_status'];
 
     protected function casts(): array
     {

@@ -3,61 +3,7 @@
 @section('content')
 <p class="text-sm font-semibold text-bina-orange">AKUN SAYA</p>
 <h1 class="mt-2 text-3xl font-bold sm:text-4xl">Akun dan riwayat</h1>
-<p class="mt-2 text-bina-muted">Masuk atau buat akun untuk menyimpan profil dan melihat riwayat pesanan Anda.</p>
-@php($checkoutIntended = parse_url(session('url.intended', ''), PHP_URL_PATH) === parse_url(route('store.checkout'), PHP_URL_PATH))
-
-@guest
-@if ($checkoutIntended)
-    <div role="status" class="mt-5 rounded-lg border border-bina-orange/20 bg-bina-sand px-4 py-3 text-sm text-bina-ink">
-        <p class="font-semibold">Masuk untuk melanjutkan checkout</p>
-        <p class="mt-1 text-bina-muted">Masuk atau buat akun pelanggan. Setelah berhasil, Anda akan kembali ke checkout.</p>
-    </div>
-@endif
-<div class="mt-7 grid items-start gap-6 lg:grid-cols-2">
-    <form method="POST" action="{{ route('store.login') }}" class="space-y-4 rounded-xl border border-bina-line bg-white p-5 sm:p-6">
-        @csrf
-        <div><h2 class="text-lg font-bold">Masuk ke akun</h2><p class="mt-1 text-sm text-bina-muted">Lanjutkan melihat pesanan yang tersimpan.</p></div>
-        <label class="block text-sm font-semibold" for="login-email">Email
-            <input id="login-email" name="email" type="email" value="{{ $errors->getBag('register')->any() ? '' : old('email') }}" required autocomplete="email" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
-            @error('email', 'login')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
-        </label>
-        <label class="block text-sm font-semibold" for="login-password">Kata sandi
-            <input id="login-password" name="password" type="password" required autocomplete="current-password" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
-            @error('password', 'login')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
-        </label>
-        <label class="flex items-center gap-2 text-sm text-bina-muted"><input type="checkbox" name="remember" value="1" class="rounded border-bina-line"> Ingat saya</label>
-        <button class="rounded-lg bg-bina-orange px-5 py-3 font-semibold text-white">Masuk</button>
-    </form>
-
-    <form method="POST" action="{{ route('store.register') }}" class="space-y-4 rounded-xl border border-bina-line bg-white p-5 sm:p-6">
-        @csrf
-        <div><h2 class="text-lg font-bold">Buat akun pelanggan</h2><p class="mt-1 text-sm text-bina-muted">Riwayat pesanan berikutnya akan tersimpan di akun.</p></div>
-        <label class="block text-sm font-semibold" for="register-name">Nama lengkap
-            <input id="register-name" name="name" value="{{ old('name') }}" required autocomplete="name" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
-            @error('name', 'register')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
-        </label>
-        <label class="block text-sm font-semibold" for="register-email">Email
-            <input id="register-email" name="email" type="email" value="{{ $errors->getBag('login')->any() ? '' : old('email') }}" required autocomplete="email" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
-            @error('email', 'register')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
-        </label>
-        <label class="block text-sm font-semibold" for="register-phone">Nomor telepon <span class="font-normal text-bina-muted">(opsional)</span>
-            <input id="register-phone" name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
-            @error('phone', 'register')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
-        </label>
-        <label class="block text-sm font-semibold" for="register-password">Kata sandi
-            <input id="register-password" name="password" type="password" required autocomplete="new-password" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
-            @error('password', 'register')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
-        </label>
-        <label class="block text-sm font-semibold" for="register-password-confirmation">Ulangi kata sandi
-            <input id="register-password-confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="mt-2 h-11 w-full rounded-lg border border-bina-line px-3 font-normal">
-        </label>
-        <button class="rounded-lg bg-bina-orange px-5 py-3 font-semibold text-white">Buat akun</button>
-    </form>
-</div>
-
-@endguest
-
-@auth
+<p class="mt-2 text-bina-muted">Kelola profil dan lihat status pesanan yang tersimpan di akun Anda.</p>
 <div class="mt-7 grid items-start gap-6 lg:grid-cols-2">
     <form method="POST" action="{{ route('store.account.update') }}" class="space-y-4 rounded-xl border border-bina-line bg-white p-5 sm:p-6">
         @csrf @method('PUT')
@@ -98,5 +44,4 @@
         <form method="POST" action="{{ route('store.logout') }}">@csrf<button class="rounded-lg border border-bina-line px-5 py-3 text-sm font-semibold">Keluar dari akun</button></form>
     </div>
 </div>
-@endauth
 @endsection

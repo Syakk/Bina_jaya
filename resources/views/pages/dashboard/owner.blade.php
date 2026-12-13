@@ -9,14 +9,14 @@
             <div><h1 class="text-[26px] font-bold leading-tight sm:text-[30px]">Ringkasan usaha</h1><p class="mt-2 text-sm text-bina-muted">Kondisi toko berdasarkan catatan transaksi dan persediaan.</p></div>
             <a href="{{ route('reports.sales') }}" class="inline-flex h-11 items-center justify-center rounded-lg bg-bina-orange px-5 text-xs font-semibold text-white">Lihat laporan →</a>
         </div>
-        <section data-stagger-cards class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ([['Omzet hari ini', 'Rp'.number_format($omzetHariIni, 0, ',', '.')], ['Transaksi hari ini', number_format($transaksiHariIni)], ['Pesanan diproses', number_format($pesananDiproses)], ['Stok di bawah minimum', number_format($barangMenipis->count()).' SKU']] as [$label, $value])
-                <article class="min-h-[116px] rounded-[10px] bg-white p-5"><p class="text-xs text-bina-muted">{{ $label }}</p><p class="mt-3 text-[24px] font-bold leading-tight">{{ $value }}</p></article>
+        <section data-stagger-cards class="grid gap-4 md:grid-cols-3">
+            @foreach ([['Omzet hari ini', 'Rp'.number_format($omzetHariIni, 0, ',', '.')], ['Transaksi hari ini', number_format($transaksiHariIni)], ['Stok di bawah minimum', number_format($barangMenipis->count()).' SKU']] as [$label, $value])
+                <article class="min-h-[116px] rounded-[10px] bg-white p-5"><p class="text-xs text-bina-muted">{{ $label }}</p><p class="mt-3 text-[24px] font-bold leading-tight">{{ $value }}</p>@if (str_contains($label, 'hari ini'))<p class="mt-2 text-[10px] text-bina-muted">Kasir + pesanan online</p>@endif</article>
             @endforeach
         </section>
         <section class="rounded-xl bg-white p-5">
             <h2 class="text-base font-semibold">Penjualan 7 hari terakhir</h2>
-            <p class="mt-1 text-[10px] text-bina-muted">Berdasarkan transaksi kasir yang tercatat</p>
+            <p class="mt-1 text-[10px] text-bina-muted">Berdasarkan transaksi kasir dan pesanan online</p>
             @php($maximumSales = max(1, (float) $salesTrend->max('total')))
             <div class="mt-6 grid h-40 grid-cols-7 items-end gap-3 border-b border-bina-line px-2">
                 @foreach ($salesTrend as $day)

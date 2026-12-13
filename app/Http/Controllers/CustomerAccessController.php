@@ -8,9 +8,28 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class CustomerAccessController extends Controller
 {
+    public function showLogin(Request $request): View|RedirectResponse
+    {
+        if ($request->user()) {
+            return redirect()->route('store.account');
+        }
+
+        return view('store.login');
+    }
+
+    public function showRegister(Request $request): View|RedirectResponse
+    {
+        if ($request->user()) {
+            return redirect()->route('store.account');
+        }
+
+        return view('store.register');
+    }
+
     public function login(Request $request): RedirectResponse
     {
         $credentials = Validator::make($request->all(), [
