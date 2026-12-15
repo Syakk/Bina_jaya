@@ -13,8 +13,10 @@ class EnsureEmployeeRole
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $role): Response
     {
+        abort_unless($request->session()->get('employee_role') === $role, 403);
+
         return $next($request);
     }
 }

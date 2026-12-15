@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerAccessController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeAccessController;
 use App\Http\Controllers\EmployeeOrderController;
+use App\Http\Controllers\OwnerPaymentMethodController;
 use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\TransaksiController;
@@ -25,6 +26,18 @@ Route::middleware(EnsureEmployee::class)->group(function (): void {
     Route::get('/owner/pesanan-online', [EmployeeOrderController::class, 'index'])
         ->middleware(EnsureEmployeeRole::class.':owner')
         ->name('owner.orders');
+    Route::get('/owner/pembayaran', [OwnerPaymentMethodController::class, 'index'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.payment-methods.index');
+    Route::post('/owner/pembayaran', [OwnerPaymentMethodController::class, 'store'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.payment-methods.store');
+    Route::put('/owner/pembayaran/{paymentMethod}', [OwnerPaymentMethodController::class, 'update'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.payment-methods.update');
+    Route::delete('/owner/pembayaran/{paymentMethod}', [OwnerPaymentMethodController::class, 'destroy'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.payment-methods.destroy');
     Route::patch('/pesanan-online/{order}', [EmployeeOrderController::class, 'update'])->name('employee.orders.update');
     Route::get('/pesanan-online/{order}/bukti-pembayaran', [EmployeeOrderController::class, 'paymentProof'])->name('employee.orders.payment-proof');
     Route::get('/laporan', [SalesReportController::class, 'index'])->name('reports.sales');
