@@ -112,4 +112,38 @@ class EmployeeAccessTest extends TestCase
 
         $this->get(route('barang.create'))->assertOk();
     }
+
+    public function test_owner_and_employee_can_filter_products_by_category_and_stock_status(): void
+    {
+        Barang::query()->create([
+            'kode_barang' => 'SEM-LOW',
+            'nama_barang' => 'Semen Stok Rendah',
+            'kategori' => 'Semen',
+            'satuan' => 'sak',
+            'stok' => 2,
+            'stok_minimum' => 5,
+        ]);
+        Barang::query()->create([
+            'kode_barang' => 'PIP-OK',
+            'nama_barang' => 'Pipa Stok Aman',
+            'kategori' => 'Pipa',
+            'satuan' => 'batang',
+            'stok' => 20,
+            'stok_minimum' => 5,
+        ]);
+
+        $this->withSession(['employee_role' => 'employee'])
+            ->get(route('employee.barang.index', ['view' => 'stock', 'category' => 'Semen', 'stock_status' => 'low']))
+            ->assertOk()
+            ->assertSee('Semen Stok Rendah')
+            ->assertSee('Semua kategori')
+            ->assertDontSee('Terapkan')
+            ->assertDontSee('Pipa Stok Aman');
+
+        $this->withSession(['employee_role' => 'owner'])
+            ->get(route('owner.barang.index', ['category' => 'Pipa', 'stock_status' => 'normal']))
+            ->assertOk()
+            ->assertSee('Pipa Stok Aman')
+            ->assertDontSee('Semen Stok Rendah');
+    }
 }

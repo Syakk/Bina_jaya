@@ -1503,6 +1503,30 @@ pre[class*='language-'].line-numbers {
   }
 }
 
+@keyframes bj-sales-bar-grow {
+  from {
+    opacity: 0.45;
+    transform: scaleY(0.06);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes bj-sales-label-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -1562,6 +1586,57 @@ html {
     transform: scale(1);
   }
 
+  [data-reveal='sales-chart'] [data-sales-bar] {
+    transform-origin: bottom;
+    animation: bj-sales-bar-grow 760ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  [data-sales-column]:nth-child(2) [data-sales-bar],
+  [data-sales-column]:nth-child(2) [data-sales-value],
+  [data-sales-column]:nth-child(2) [data-sales-date] {
+    animation-delay: 60ms;
+  }
+
+  [data-sales-column]:nth-child(3) [data-sales-bar],
+  [data-sales-column]:nth-child(3) [data-sales-value],
+  [data-sales-column]:nth-child(3) [data-sales-date] {
+    animation-delay: 120ms;
+  }
+
+  [data-sales-column]:nth-child(4) [data-sales-bar],
+  [data-sales-column]:nth-child(4) [data-sales-value],
+  [data-sales-column]:nth-child(4) [data-sales-date] {
+    animation-delay: 180ms;
+  }
+
+  [data-sales-column]:nth-child(5) [data-sales-bar],
+  [data-sales-column]:nth-child(5) [data-sales-value],
+  [data-sales-column]:nth-child(5) [data-sales-date] {
+    animation-delay: 240ms;
+  }
+
+  [data-sales-column]:nth-child(6) [data-sales-bar],
+  [data-sales-column]:nth-child(6) [data-sales-value],
+  [data-sales-column]:nth-child(6) [data-sales-date] {
+    animation-delay: 300ms;
+  }
+
+  [data-sales-column]:nth-child(7) [data-sales-bar],
+  [data-sales-column]:nth-child(7) [data-sales-value],
+  [data-sales-column]:nth-child(7) [data-sales-date] {
+    animation-delay: 360ms;
+  }
+
+  [data-sales-value],
+  [data-sales-date] {
+    animation: bj-sales-label-enter 360ms ease-out both;
+  }
+
+  [data-sales-column]:hover [data-sales-bar] {
+    filter: saturate(1.15);
+    transform: scaleY(1.04);
+  }
+
   .bj-product-grid > [data-reveal]:nth-child(2),
   .bj-category-grid > [data-reveal]:nth-child(2) {
     transition-delay: 45ms;
@@ -1590,16 +1665,38 @@ html {
 
 button,
 [role='button'],
-[data-slot='button'] {
-  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+[data-slot='button'],
+a[class*='rounded'] {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   transition-duration: 180ms;
   transition-timing-function: ease-out;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  [role='button']:not([aria-disabled='true']):hover,
+  [data-slot='button']:not(:disabled):hover,
+  a[class*='rounded']:not([aria-disabled='true']):hover {
+    filter: brightness(0.97);
+    transform: translateY(-1px);
+  }
 }
 
 button:not(:disabled):active,
 [role='button']:not([aria-disabled='true']):active,
 [data-slot='button']:not(:disabled):active {
   transform: scale(0.98);
+}
+
+a[class*='rounded']:not([aria-disabled='true']):active {
+  transform: scale(0.985);
+}
+
+:where(button, input, select, textarea):disabled,
+[role='button'][aria-disabled='true'],
+a[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 :where(button, a, input, select, textarea, [role='button'], [tabindex]):focus-visible {

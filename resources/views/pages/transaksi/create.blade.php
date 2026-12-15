@@ -21,9 +21,18 @@
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div>
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Tanggal Transaksi *</label>
-                    <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required
-                        class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3.5 text-sm text-gray-800 dark:border-gray-700 dark:text-white/90" />
+                    <label for="transaction-date" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Tanggal Transaksi *</label>
+                    <div class="relative">
+                        <input id="transaction-date" x-ref="transactionDate" type="date" name="tanggal" value="{{ date('Y-m-d') }}" required
+                            class="h-11 w-full cursor-pointer rounded-lg border border-gray-300 bg-transparent px-3.5 pe-10 text-sm text-gray-800 dark:border-gray-700 dark:text-white/90" />
+                        <button type="button" aria-label="Pilih tanggal transaksi" @click="$refs.transactionDate.showPicker ? $refs.transactionDate.showPicker() : $refs.transactionDate.focus()"
+                            class="absolute inset-y-0 end-0 grid w-10 place-items-center text-gray-500 hover:text-bina-orange dark:text-gray-400">
+                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" class="size-4">
+                                <rect x="2.5" y="4" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.5" />
+                                <path d="M6 2.5v3M14 2.5v3M3 8h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div>

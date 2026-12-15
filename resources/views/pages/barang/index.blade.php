@@ -5,8 +5,10 @@
 
 @section('content')
     @php($stockView = request('view') === 'stock')
+    @php($activeFilterCount = (filled(request('category')) ? 1 : 0) + (request('stock_status', 'all') !== 'all' ? 1 : 0))
     <div class="mx-auto max-w-[1128px] space-y-5" x-data="{
         stokModalOpen: false,
+        filterOpen: false,
         stockMode: 'tambah',
         selectedBarang: { id: null, nama: '', stok: 0, satuan: '' },
         openStokModal(id, nama, stok, satuan, mode = 'tambah') { this.selectedBarang = { id, nama, stok, satuan }; this.stockMode = mode; this.stokModalOpen = true; }
@@ -42,14 +44,53 @@
         @endif
 
         <section class="rounded-xl bg-white p-4 sm:p-5">
-            <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <form action="{{ route($productIndexRoute) }}" method="GET" class="flex min-w-0 flex-1 gap-3">
+            <div class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <form action="{{ route($productIndexRoute) }}" method="GET" class="relative min-w-0 flex-1">
                     @if ($stockView)<input type="hidden" name="view" value="stock">@endif
-                    <label class="sr-only" for="barang-search">Cari nama produk, kode, atau kategori</label>
-                    <input id="barang-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama produk, kode, atau kategori..." class="h-11 min-w-0 flex-1 rounded-lg border border-bina-line px-4 text-xs focus:border-bina-orange focus:outline-none">
-                    <button class="h-11 rounded-lg border border-bina-line px-5 text-xs font-semibold">Cari</button>
+                    <div class="flex min-w-0 gap-3">
+                        <button type="button" @click="filterOpen = !filterOpen" :aria-expanded="filterOpen" aria-controls="barang-filter-panel" class="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-bina-line px-4 text-xs font-semibold transition-colors hover:border-bina-orange hover:text-bina-orange">
+                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" class="size-4"><path d="M3 4h14l-5.5 6.2v4.3L8.5 16v-5.8L3 4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                            Filter
+                            @if ($activeFilterCount > 0)<span class="grid size-5 place-items-center rounded-full bg-bina-ink text-[10px] text-white">{{ $activeFilterCount }}</span>@endif
+                        </button>
+                        <label class="sr-only" for="barang-search">Cari nama produk, kode, atau kategori</label>
+                        <input id="barang-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama produk, kode, atau kategori..." class="h-11 min-w-0 flex-1 rounded-lg border border-bina-line px-4 text-xs focus:border-bina-orange focus:outline-none">
+                        <button class="h-11 rounded-lg border border-bina-line px-5 text-xs font-semibold">Cari</button>
+                    </div>
+                    <div id="barang-filter-panel" x-cloak x-show="filterOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1 scale-[.98]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-[.98]" @click.outside="filterOpen = false" @keydown.escape.window="filterOpen = false" class="absolute start-0 top-full z-30 mt-2 w-[min(32rem,calc(100vw-3rem))] space-y-5 rounded-xl border border-bina-line bg-white p-5 shadow-lg">
+                        <fieldset>
+                            <legend class="mb-2 text-xs font-semibold text-bina-muted">Kategori</legend>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="cursor-pointer">
+                                    <input class="peer sr-only" type="radio" name="category" value="" @checked(request('category', '') === '') @change="$el.form.requestSubmit()">
+                                    <span class="inline-flex rounded-full border px-3 py-2 text-xs font-medium transition duration-150 hover:-translate-y-px peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-bina-orange {{ request('category', '') === '' ? 'border-bina-ink bg-bina-ink text-white' : 'border-bina-line bg-white text-bina-muted hover:border-bina-orange hover:text-bina-ink' }}">Semua kategori</span>
+                                </label>
+                                @foreach ($categories as $category)
+                                    <label class="cursor-pointer">
+                                        <input class="peer sr-only" type="radio" name="category" value="{{ $category }}" @checked(request('category') === $category) @change="$el.form.requestSubmit()">
+                                        <span class="inline-flex rounded-full border px-3 py-2 text-xs font-medium transition duration-150 hover:-translate-y-px peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-bina-orange {{ request('category') === $category ? 'border-bina-ink bg-bina-ink text-white' : 'border-bina-line bg-white text-bina-muted hover:border-bina-orange hover:text-bina-ink' }}">{{ $category }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                        <fieldset>
+                            <legend class="mb-2 text-xs font-semibold text-bina-muted">Status stok</legend>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach (['all' => 'Semua status', 'available' => 'Stok tersedia', 'low' => 'Di bawah minimum', 'empty' => 'Stok habis', 'normal' => 'Stok aman'] as $value => $label)
+                                    @php($isStockFilterSelected = request('stock_status', 'all') === $value)
+                                <label class="cursor-pointer">
+                                        <input class="peer sr-only" type="radio" name="stock_status" value="{{ $value }}" @checked($isStockFilterSelected) @change="$el.form.requestSubmit()">
+                                        <span class="inline-flex rounded-full border px-3 py-2 text-xs font-medium transition duration-150 hover:-translate-y-px peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-bina-orange {{ $isStockFilterSelected ? 'border-bina-ink bg-bina-ink text-white' : 'border-bina-line bg-white text-bina-muted hover:border-bina-orange hover:text-bina-ink' }}">{{ $label }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                        @if ($activeFilterCount > 0)
+                            <div class="flex justify-end border-t border-bina-line pt-3"><a href="{{ route($productIndexRoute, ['view' => $stockView ? 'stock' : null, 'search' => request('search')]) }}" class="text-xs font-semibold text-bina-muted transition-colors hover:text-bina-orange">Hapus semua filter</a></div>
+                        @endif
+                    </div>
                 </form>
-                <a href="{{ route($productIndexRoute, ['view' => $stockView ? null : 'stock']) }}" class="inline-flex h-11 items-center justify-center rounded-lg border border-bina-line px-4 text-xs font-semibold">{{ $stockView ? 'Lihat produk & harga' : 'Buka stok & gudang' }}</a>
+                <a href="{{ route($productIndexRoute, ['view' => $stockView ? null : 'stock', 'search' => request('search'), 'category' => request('category'), 'stock_status' => request('stock_status')]) }}" class="inline-flex h-11 items-center justify-center rounded-lg border border-bina-line px-4 text-xs font-semibold">{{ $stockView ? 'Lihat produk & harga' : 'Buka stok & gudang' }}</a>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[720px] text-left">
