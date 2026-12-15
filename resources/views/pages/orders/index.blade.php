@@ -26,8 +26,8 @@
                             <p class="mt-2 text-[11px]">{{ $order->customer_name }} <span class="text-bina-muted">· {{ $order->customer_phone }}</span></p>
                             <p class="mt-2 text-[10px] text-bina-muted">{{ $order->fulfillment === 'pickup' ? 'Ambil sendiri' : 'Diantar toko' }} · {{ $order->created_at->format('H.i') }} WIB</p>
                             <p class="mt-1 text-[10px] font-semibold text-bina-orange">{{ $order->status }}</p>
-                            @if ($order->payment_method === 'transfer')
-                                <p class="mt-1 text-[10px] font-semibold {{ $order->payment_status === 'verified' ? 'text-bina-success' : ($order->payment_status === 'submitted' ? 'text-bina-orange' : 'text-bina-muted') }}">{{ $order->payment_status === 'verified' ? 'Pembayaran diverifikasi' : ($order->payment_status === 'submitted' ? 'Bukti transfer perlu diperiksa' : 'Menunggu pembayaran') }}</p>
+                            @if (in_array($order->payment_method, ['transfer', 'qris'], true))
+                                <p class="mt-1 text-[10px] font-semibold {{ $order->payment_status === 'verified' ? 'text-bina-success' : ($order->payment_status === 'submitted' ? 'text-bina-orange' : 'text-bina-muted') }}">{{ $order->payment_status === 'verified' ? 'Pembayaran diverifikasi' : ($order->payment_status === 'submitted' ? 'Bukti pembayaran perlu diperiksa' : 'Menunggu pembayaran') }}</p>
                             @endif
                         </a>
                     @empty
@@ -44,9 +44,9 @@
                         <p class="text-[9px] font-bold tracking-wide text-bina-muted">{{ $selectedOrder->fulfillment === 'pickup' ? 'PENGAMBILAN' : 'PENGIRIMAN' }}</p>
                         <p class="mt-2 text-xs font-semibold">{{ $selectedOrder->fulfillment === 'pickup' ? 'Ambil sendiri di toko' : 'Diantar toko' }}</p>
                         @if ($selectedOrder->delivery_address)<p class="mt-1 text-xs text-bina-muted">{{ $selectedOrder->delivery_address }}</p>@endif
-                        @if ($selectedOrder->status === 'Pesanan dibuat' && ($selectedOrder->payment_method !== 'transfer' || $selectedOrder->payment_status === 'verified'))
+                        @if ($selectedOrder->status === 'Pesanan dibuat' && (! in_array($selectedOrder->payment_method, ['transfer', 'qris'], true) || $selectedOrder->payment_status === 'verified'))
                             <form action="{{ route('employee.orders.update', $selectedOrder) }}" method="POST" class="mt-3">@csrf @method('PATCH')<input type="hidden" name="action" value="prepare"><button class="h-9 w-full rounded-lg bg-bina-orange text-[10px] font-semibold text-white hover:bg-[#c84d1e]">Siapkan pesanan</button></form>
-                        @elseif ($selectedOrder->status === 'Pesanan dibuat' && $selectedOrder->payment_method === 'transfer')
+                        @elseif ($selectedOrder->status === 'Pesanan dibuat' && in_array($selectedOrder->payment_method, ['transfer', 'qris'], true))
                             <p class="mt-3 rounded-lg bg-bina-sand p-3 text-[10px] leading-4 text-bina-muted">Periksa bukti dan verifikasi pembayaran sebelum menyiapkan pesanan.</p>
                         @endif
                     </div>
@@ -54,12 +54,12 @@
                         @foreach ($selectedOrder->items as $item)<div class="flex items-center justify-between gap-3 py-3 text-xs"><span>{{ $item->product_name }}</span><span class="font-semibold">{{ $item->quantity }} {{ $item->unit }}</span></div>@endforeach
                     </div>
                     <div class="flex justify-between gap-3 py-4 text-xs"><span class="text-bina-muted">Total pesanan</span><strong>Rp{{ number_format($selectedOrder->total_amount, 0, ',', '.') }}</strong></div>
-                    @if ($selectedOrder->payment_method === 'transfer')
+                    @if (in_array($selectedOrder->payment_method, ['transfer', 'qris'], true))
                         <div class="mb-4 rounded-lg border border-bina-line p-4">
-                            <p class="text-[9px] font-bold tracking-wide text-bina-muted">PEMBAYARAN TRANSFER</p>
-                            <p class="mt-2 text-xs font-semibold">{{ $selectedOrder->payment_status === 'verified' ? 'Pembayaran sudah diverifikasi' : ($selectedOrder->payment_status === 'submitted' ? 'Bukti transfer menunggu pemeriksaan' : ($selectedOrder->payment_status === 'rejected' ? 'Bukti ditolak, menunggu unggahan ulang pelanggan' : 'Pelanggan belum mengirim bukti transfer')) }}</p>
+                            <p class="text-[9px] font-bold tracking-wide text-bina-muted">PEMBAYARAN {{ strtoupper($selectedOrder->payment_method) }}</p>
+                            <p class="mt-2 text-xs font-semibold">{{ $selectedOrder->payment_status === 'verified' ? 'Pembayaran sudah diverifikasi' : ($selectedOrder->payment_status === 'submitted' ? 'Bukti pembayaran menunggu pemeriksaan' : ($selectedOrder->payment_status === 'rejected' ? 'Bukti ditolak, menunggu unggahan ulang pelanggan' : 'Pelanggan belum mengirim bukti pembayaran')) }}</p>
                             @if ($selectedOrder->payment_proof_path)
-                                <a href="{{ route('employee.orders.payment-proof', $selectedOrder) }}" target="_blank" rel="noopener" class="mt-3 inline-flex h-9 items-center rounded-lg border border-bina-line px-3 text-[10px] font-semibold">Lihat bukti transfer</a>
+                                <a href="{{ route('employee.orders.payment-proof', $selectedOrder) }}" target="_blank" rel="noopener" class="mt-3 inline-flex h-9 items-center rounded-lg border border-bina-line px-3 text-[10px] font-semibold">Lihat bukti pembayaran</a>
                                 @if ($selectedOrder->payment_status === 'submitted')
                                     <div class="mt-3 flex flex-wrap gap-2">
                                         <form action="{{ route('employee.orders.update', $selectedOrder) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="action" value="verify-payment"><button class="h-9 rounded-lg bg-bina-orange px-3 text-[10px] font-semibold text-white">Verifikasi pembayaran</button></form>

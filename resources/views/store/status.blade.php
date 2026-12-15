@@ -55,12 +55,34 @@
         <p class="mt-1 text-3xl font-bold">{{ number_format($order->total_amount, 0, ',', '.') }}</p>
         <p class="mt-5 text-sm font-semibold">{{ $paymentName }}</p>
         <p class="mt-3 text-xs text-bina-muted">Status pembayaran</p>
-        <p class="mt-1 text-sm font-semibold {{ $order->payment_status === 'verified' ? 'text-bina-success' : (in_array($order->payment_status, ['submitted', 'rejected'], true) ? 'text-bina-orange' : 'text-bina-muted') }}">{{ $order->payment_status === 'verified' ? 'Pembayaran sudah diverifikasi toko' : ($order->payment_status === 'submitted' ? 'Bukti transfer diterima, menunggu verifikasi toko' : ($order->payment_status === 'rejected' ? 'Bukti ditolak. Silakan unggah ulang bukti transfer yang benar.' : ($order->payment_method === 'cash' ? 'Bayar saat di toko' : 'Menunggu pembayaran'))) }}</p>
+        <p class="mt-1 text-sm font-semibold {{ $order->payment_status === 'verified' ? 'text-bina-success' : (in_array($order->payment_status, ['submitted', 'rejected'], true) ? 'text-bina-orange' : 'text-bina-muted') }}">{{ $order->payment_status === 'verified' ? 'Pembayaran sudah diverifikasi toko' : ($order->payment_status === 'submitted' ? 'Bukti pembayaran diterima, menunggu verifikasi toko' : ($order->payment_status === 'rejected' ? 'Bukti ditolak. Silakan unggah ulang bukti pembayaran yang benar.' : ($order->payment_method === 'cash' ? 'Bayar saat di toko' : 'Menunggu pembayaran'))) }}</p>
 
-        @if($order->payment_method === 'transfer' && in_array($order->payment_status, ['unpaid', 'rejected'], true))
+        @if ($order->payment_method === 'transfer')
+            <div class="mt-5 border-t border-bina-line pt-4">
+                <h3 class="text-sm font-bold">Tujuan transfer</h3>
+                @forelse ($bankAccounts as $bankAccount)
+                    <div class="mt-3 rounded-lg bg-bina-canvas p-3 text-xs leading-5"><p class="font-semibold">{{ $bankAccount->bank_name }}</p><p>Nomor rekening: <strong>{{ $bankAccount->account_number }}</strong></p><p>Atas nama: {{ $bankAccount->account_name }}</p></div>
+                @empty
+                    <p class="mt-2 text-xs text-bina-muted">Informasi rekening belum tersedia. Silakan hubungi toko.</p>
+                @endforelse
+                <p class="mt-3 text-xs text-bina-muted">Transfer tepat sebesar Rp{{ number_format($order->total_amount, 0, ',', '.') }}.</p>
+            </div>
+        @elseif ($order->payment_method === 'qris')
+            <div class="mt-5 border-t border-bina-line pt-4">
+                <h3 class="text-sm font-bold">Bayar dengan QRIS</h3>
+                @if ($qris)
+                    <img src="{{ Storage::disk('public')->url($qris->image_path) }}" alt="Kode QRIS pembayaran toko" class="mx-auto mt-3 h-64 w-full rounded-lg border border-bina-line object-contain p-2">
+                    <p class="mt-3 text-xs leading-5 text-bina-muted">Pindai QR di atas dan bayar sebesar Rp{{ number_format($order->total_amount, 0, ',', '.') }}. Setelah membayar, unggah bukti agar toko dapat memeriksanya.</p>
+                @else
+                    <p class="mt-2 text-xs text-bina-muted">Gambar QRIS belum tersedia. Silakan hubungi toko.</p>
+                @endif
+            </div>
+        @endif
+
+        @if (in_array($order->payment_method, ['transfer', 'qris'], true) && in_array($order->payment_status, ['unpaid', 'rejected'], true))
             <form class="mt-5 border-t border-bina-line pt-4" method="POST" enctype="multipart/form-data" action="{{ route('store.payment-proof', $order->public_id) }}">
                 @csrf
-                <label class="block text-sm font-semibold" for="payment-proof">Unggah bukti transfer
+                <label class="block text-sm font-semibold" for="payment-proof">Unggah bukti pembayaran
                     <input id="payment-proof" required type="file" accept="image/jpeg,image/png,image/webp" name="payment_proof" class="mt-2 block w-full text-xs font-normal file:mr-2 file:rounded-md file:border-0 file:bg-bina-canvas file:px-2 file:py-2">
                 </label>
                 <p class="mt-2 text-xs text-bina-muted">JPG, PNG, atau WebP · Maks. 5 MB</p>

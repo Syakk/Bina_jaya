@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\PaymentMethod;
 use App\Models\StoreOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -117,7 +118,7 @@ class StorefrontController extends Controller
 
     public function cart(Request $request): View
     {
-        $cart = $request->session()->get('store_cart', []);
+        $cart = $this->synchronizeCartWithStock($request);
         $products = $this->products()->whereIn('id', array_keys($cart))->get()->keyBy('id');
         $products->each(fn (Barang $barang) => $barang->setAttribute('store_image', $this->productImage($barang)));
 
@@ -151,13 +152,20 @@ class StorefrontController extends Controller
 
     public function checkout(Request $request): View|RedirectResponse
     {
-        $cart = $request->session()->get('store_cart', []);
+        $cart = $this->synchronizeCartWithStock($request);
         if ($cart === []) {
-            return redirect()->route('store.catalog')->with('error', 'Keranjang masih kosong.');
+            return redirect()->route('store.cart')->with('error', 'Keranjang kosong. Produk tanpa stok sudah dihapus.');
         }
         $products = $this->products()->whereIn('id', array_keys($cart))->get()->keyBy('id');
 
-        return view('store.checkout', ['cart' => $cart, 'products' => $products, 'deliveryFee' => self::DELIVERY_FEE, 'profile' => $request->user()?->only(['name', 'phone', 'address']) ?? []]);
+        return view('store.checkout', [
+            'cart' => $cart,
+            'products' => $products,
+            'deliveryFee' => self::DELIVERY_FEE,
+            'profile' => $request->user()?->only(['name', 'phone', 'address']) ?? [],
+            'hasBankAccounts' => PaymentMethod::query()->where('type', 'transfer')->exists(),
+            'hasQris' => PaymentMethod::query()->where('type', 'qris')->exists(),
+        ]);
     }
 
     public function placeOrder(Request $request): RedirectResponse
@@ -169,15 +177,27 @@ class StorefrontController extends Controller
             'phone' => ['required', 'string', 'max:30'],
             'address' => ['required_if:fulfillment,delivery', 'nullable', 'string', 'max:500'],
         ]);
-        $cart = $request->session()->get('store_cart', []);
+        if ($validated['payment'] === 'transfer' && ! PaymentMethod::query()->where('type', 'transfer')->exists()) {
+            return back()->withErrors(['payment' => 'Pembayaran transfer belum tersedia. Silakan pilih metode lain.'])->withInput();
+        }
+        if ($validated['payment'] === 'qris' && ! PaymentMethod::query()->where('type', 'qris')->exists()) {
+            return back()->withErrors(['payment' => 'Pembayaran QRIS belum tersedia. Silakan pilih metode lain.'])->withInput();
+        }
+        $cart = $this->synchronizeCartWithStock($request);
         abort_if($cart === [], 422, 'Keranjang kosong.');
-        $order = DB::transaction(function () use ($cart, $validated, $request): StoreOrder {
+        $order = DB::transaction(function () use ($cart, $validated, $request): ?StoreOrder {
             $products = Barang::query()->whereIn('id', array_keys($cart))->lockForUpdate()->get()->keyBy('id');
-            abort_if($products->count() !== count($cart), 422, 'Satu atau lebih produk sudah tidak tersedia.');
+            if ($products->count() !== count($cart)) {
+                return null;
+            }
+
             $total = 0;
             foreach ($cart as $id => $quantity) {
                 $product = $products->get($id);
-                abort_if($quantity > $product->stok, 422, "Stok {$product->nama_barang} tidak mencukupi.");
+                if ($product->stok < 1 || $quantity > $product->stok) {
+                    return null;
+                }
+
                 $total += $product->harga_jual * $quantity;
             }
             $shippingFee = $validated['fulfillment'] === 'delivery' ? self::DELIVERY_FEE : 0;
@@ -219,6 +239,13 @@ class StorefrontController extends Controller
 
             return $order;
         });
+
+        if ($order === null) {
+            $this->synchronizeCartWithStock($request);
+
+            return redirect()->route('store.cart')->with('error', 'Stok berubah saat checkout. Produk habis sudah dihapus dan jumlah lainnya disesuaikan.');
+        }
+
         $request->session()->put('store_cart', []);
 
         return redirect()->route('store.status', $order->public_id)->with('success', 'Pesanan berhasil dibuat.');
@@ -227,8 +254,10 @@ class StorefrontController extends Controller
     public function status(string $order): View
     {
         $order = StoreOrder::query()->with('items')->where('public_id', $order)->where('user_id', request()->user()->id)->firstOrFail();
+        $bankAccounts = PaymentMethod::query()->where('type', 'transfer')->orderBy('bank_name')->get();
+        $qris = PaymentMethod::query()->where('type', 'qris')->first();
 
-        return view('store.status', compact('order'));
+        return view('store.status', compact('order', 'bankAccounts', 'qris'));
     }
 
     public function receipt(string $order): View
@@ -279,7 +308,7 @@ class StorefrontController extends Controller
     {
         $validated = $request->validate(['payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120']]);
         $storeOrder = StoreOrder::query()->where('public_id', $order)->where('user_id', $request->user()->id)->firstOrFail();
-        abort_unless($storeOrder->payment_method === 'transfer', 403);
+        abort_unless(in_array($storeOrder->payment_method, ['transfer', 'qris'], true), 403);
         abort_unless(in_array($storeOrder->payment_status, ['unpaid', 'rejected'], true), 422, 'Bukti pembayaran sedang diperiksa atau sudah diverifikasi.');
         $previousPath = $storeOrder->payment_proof_path;
         $proofPath = $validated['payment_proof']->store('payment-proofs', 'local');
@@ -306,6 +335,37 @@ class StorefrontController extends Controller
     private function products()
     {
         return Barang::query();
+    }
+
+    /**
+     * Remove unavailable products and keep requested quantities within current stock.
+     *
+     * @return array<int, int>
+     */
+    private function synchronizeCartWithStock(Request $request): array
+    {
+        $cart = $request->session()->get('store_cart', []);
+        if (! is_array($cart)) {
+            $cart = [];
+        }
+
+        $products = Barang::query()->whereIn('id', array_keys($cart))->get()->keyBy('id');
+        $availableCart = [];
+
+        foreach ($cart as $productId => $quantity) {
+            $product = $products->get($productId);
+            if ($product === null || $product->stok < 1 || ! is_numeric($quantity) || (int) $quantity < 1) {
+                continue;
+            }
+
+            $availableCart[(int) $productId] = min((int) $quantity, $product->stok);
+        }
+
+        if ($cart !== $availableCart) {
+            $request->session()->put('store_cart', $availableCart);
+        }
+
+        return $availableCart;
     }
 
     private function productImage(Barang $barang): string

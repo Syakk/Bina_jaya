@@ -12,7 +12,7 @@
             <p class="mt-2 text-xs text-bina-muted">#{{ $order->public_id }}</p>
             <p class="mt-1 text-xs text-bina-muted">{{ $order->created_at->format('d F Y, H:i') }}</p>
         </div>
-        <span class="rounded-full bg-bina-sand px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-bina-orange">{{ $order->payment_proof_path ? 'Menunggu verifikasi' : $order->status }}</span>
+        <span class="rounded-full bg-bina-sand px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-bina-orange">{{ match ($order->payment_status) { 'verified' => 'Pembayaran terverifikasi', 'submitted' => 'Menunggu verifikasi', 'rejected' => 'Bukti pembayaran ditolak', default => $order->status } }}</span>
     </div>
 
     <div class="mt-5 grid grid-cols-[1fr_auto_auto] gap-x-4 border-b border-bina-line pb-2 text-xs font-semibold text-bina-muted sm:gap-x-8">
