@@ -12,16 +12,33 @@ class BarangController extends Controller
 {
     public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'stock_status' => ['nullable', 'in:all,available,low,empty,normal'],
+        ]);
         $query = Barang::query();
 
-        if ($request->filled('search')) {
-            $search = $request->search;
+        if (filled($filters['search'] ?? null)) {
+            $search = $filters['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('kode_barang', 'like', "%{$search}%")
                     ->orWhere('nama_barang', 'like', "%{$search}%")
                     ->orWhere('kategori', 'like', "%{$search}%");
             });
         }
+
+        if (filled($filters['category'] ?? null)) {
+            $query->where('kategori', $filters['category']);
+        }
+
+        match ($filters['stock_status'] ?? 'all') {
+            'available' => $query->where('stok', '>', 0),
+            'low' => $query->whereColumn('stok', '<=', 'stok_minimum'),
+            'empty' => $query->where('stok', 0),
+            'normal' => $query->whereColumn('stok', '>', 'stok_minimum'),
+            default => null,
+        };
 
         $barangs = $query->latest()->paginate(10)->withQueryString();
         $totalProducts = Barang::query()->count();
@@ -33,6 +50,7 @@ class BarangController extends Controller
             'totalProducts' => $totalProducts,
             'totalStock' => $totalStock,
             'minimumStockCount' => $minimumStockCount,
+            'categories' => Barang::query()->whereNotNull('kategori')->where('kategori', '!=', '')->distinct()->orderBy('kategori')->pluck('kategori'),
             'productIndexRoute' => $this->productIndexRouteName(),
             'canManageProducts' => $request->session()->get('employee_role') === 'owner',
         ]);
