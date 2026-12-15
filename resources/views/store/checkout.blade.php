@@ -6,7 +6,8 @@
 <p class="mt-2 text-bina-muted">Pilih pemenuhan dan pembayaran, lalu konfirmasi data pesanan Anda.</p>
 
 @php($itemsTotal = $products->sum(fn ($product) => $product->harga_jual * $cart[$product->id]))
-<form method="POST" action="{{ route('store.order.store') }}" class="mt-7 grid items-start gap-6 lg:grid-cols-[1fr_380px]" x-data="{ fulfillment: '{{ old('fulfillment', 'delivery') }}', payment: '{{ old('payment', 'transfer') }}', subtotal: {{ $itemsTotal }}, deliveryFee: {{ $deliveryFee }} }">
+@php($defaultPayment = $hasBankAccounts ? 'transfer' : ($hasQris ? 'qris' : 'cash'))
+<form method="POST" action="{{ route('store.order.store') }}" class="mt-7 grid items-start gap-6 lg:grid-cols-[1fr_380px]" x-data="{ fulfillment: '{{ old('fulfillment', 'delivery') }}', payment: '{{ old('payment', $defaultPayment) }}', subtotal: {{ $itemsTotal }}, deliveryFee: {{ $deliveryFee }} }">
     @csrf
     <section class="space-y-6 rounded-xl border border-bina-line bg-white p-5 sm:p-6">
         <fieldset>
@@ -47,14 +48,14 @@
         <fieldset>
             <legend class="font-bold">Metode pembayaran</legend>
             <div class="mt-3 grid gap-3 sm:grid-cols-3">
-                @foreach(['transfer' => 'Transfer bank', 'qris' => 'QRIS', 'cash' => 'Tunai di toko'] as $value => $label)
+                @foreach(['transfer' => ['Transfer bank', $hasBankAccounts], 'qris' => ['QRIS', $hasQris], 'cash' => ['Tunai di toko', true]] as $value => [$label, $isAvailable])
                     <label class="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm font-medium" :class="payment === '{{ $value }}' ? 'border-bina-orange bg-bina-sand/40' : 'border-bina-line'">
-                        <input type="radio" name="payment" value="{{ $value }}" x-model="payment">{{ $label }}
+                        <input type="radio" name="payment" value="{{ $value }}" x-model="payment" @disabled(! $isAvailable)>{{ $label }}@unless($isAvailable)<span class="text-[10px] text-bina-muted">(belum tersedia)</span>@endunless
                     </label>
                 @endforeach
             </div>
-            <p x-show="payment === 'transfer'" x-transition.opacity.duration.150ms class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Instruksi transfer dan unggah bukti tersedia setelah pesanan dibuat.</p>
-            <p x-show="payment === 'qris'" x-transition.opacity.duration.150ms class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Instruksi pembayaran QRIS tersedia setelah pesanan dibuat.</p>
+            <p x-show="payment === 'transfer'" x-transition.opacity.duration.150ms class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Nomor rekening dan formulir unggah bukti tersedia setelah pesanan dibuat.</p>
+            <p x-show="payment === 'qris'" x-transition.opacity.duration.150ms class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Gambar QRIS dan formulir unggah bukti tersedia setelah pesanan dibuat.</p>
             <p x-show="payment === 'cash'" x-transition.opacity.duration.150ms class="mt-3 rounded-lg bg-bina-canvas p-3 text-sm text-bina-muted">Pembayaran tunai dilakukan di toko saat pengambilan atau konfirmasi.</p>
             @error('payment')<p class="mt-2 text-sm text-bina-danger">{{ $message }}</p>@enderror
         </fieldset>

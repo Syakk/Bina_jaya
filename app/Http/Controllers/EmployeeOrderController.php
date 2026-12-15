@@ -64,11 +64,11 @@ class EmployeeOrderController extends Controller
         ]);
 
         if (in_array($validated['action'], ['verify-payment', 'reject-payment'], true)) {
-            abort_unless($order->payment_method === 'transfer' && $order->payment_status === 'submitted' && $order->payment_proof_path, 422, 'Belum ada bukti transfer yang dapat diverifikasi.');
+            abort_unless(in_array($order->payment_method, ['transfer', 'qris'], true) && $order->payment_status === 'submitted' && $order->payment_proof_path, 422, 'Belum ada bukti pembayaran yang dapat diverifikasi.');
             $paymentStatus = $validated['action'] === 'verify-payment' ? 'verified' : 'rejected';
             $order->update(['payment_status' => $paymentStatus]);
 
-            $message = $paymentStatus === 'verified' ? 'Pembayaran berhasil diverifikasi.' : 'Bukti ditolak. Pelanggan dapat mengunggah bukti transfer yang benar.';
+            $message = $paymentStatus === 'verified' ? 'Pembayaran berhasil diverifikasi.' : 'Bukti ditolak. Pelanggan dapat mengunggah ulang bukti pembayaran yang benar.';
 
             return redirect()->route($this->ordersIndexRouteName($request), ['selected' => $order->public_id])->with('success', $message);
         }
@@ -82,7 +82,7 @@ class EmployeeOrderController extends Controller
                 422,
                 $isPickup ? 'Pesanan ambil sendiri harus berstatus siap sebelum diselesaikan.' : 'Pesanan harus berstatus dikirim sebelum dikonfirmasi selesai.'
             );
-            abort_unless($order->payment_method !== 'transfer' || $order->payment_status === 'verified', 422, 'Pembayaran transfer harus diverifikasi sebelum pesanan diserahkan.');
+            abort_unless($order->payment_method === 'cash' || $order->payment_status === 'verified', 422, 'Pembayaran non-tunai harus diverifikasi sebelum pesanan diserahkan.');
 
             $order->update([
                 'status' => 'Selesai',
@@ -93,7 +93,7 @@ class EmployeeOrderController extends Controller
         }
 
         if ($validated['action'] === 'prepare') {
-            abort_unless($order->payment_method !== 'transfer' || $order->payment_status === 'verified', 422, 'Verifikasi pembayaran transfer sebelum menyiapkan pesanan.');
+            abort_unless($order->payment_method === 'cash' || $order->payment_status === 'verified', 422, 'Verifikasi pembayaran non-tunai sebelum menyiapkan pesanan.');
         }
         $nextStatus = match ($validated['action']) {
             'prepare' => 'Diproses',
