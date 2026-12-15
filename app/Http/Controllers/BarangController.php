@@ -34,6 +34,7 @@ class BarangController extends Controller
             'totalStock' => $totalStock,
             'minimumStockCount' => $minimumStockCount,
             'productIndexRoute' => $this->productIndexRouteName(),
+            'canManageProducts' => $request->session()->get('employee_role') === 'owner',
         ]);
     }
 

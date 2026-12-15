@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Barang;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
@@ -68,7 +69,7 @@ class EmployeeAccessTest extends TestCase
             ->assertSee('Belum ada data barang.')
             ->assertDontSee('TailAdmin - Laravel Dashboard Template');
 
-        $this->get(route('barang.create'))->assertOk();
+        $this->get(route('barang.create'))->assertForbidden();
 
         $this->get(route('employee.transaksi.index'))
             ->assertOk()
@@ -77,5 +78,38 @@ class EmployeeAccessTest extends TestCase
         $this->get(route('employee.transaksi.create'))
             ->assertOk()
             ->assertSee('Kasir digital');
+    }
+
+    public function test_employee_can_only_view_products_and_stock_while_owner_can_manage_them(): void
+    {
+        $barang = Barang::query()->create([
+            'kode_barang' => 'SEM-001',
+            'nama_barang' => 'Semen Contoh',
+            'satuan' => 'sak',
+            'harga_beli' => 90000,
+            'harga_jual' => 100000,
+            'stok' => 12,
+            'stok_minimum' => 3,
+        ]);
+
+        $this->withSession(['employee_role' => 'employee'])
+            ->get(route('employee.barang.index', ['view' => 'stock']))
+            ->assertOk()
+            ->assertSee('Semen Contoh')
+            ->assertDontSee('Sesuaikan')
+            ->assertDontSee('Barang masuk');
+
+        $this->get(route('barang.edit', $barang))->assertForbidden();
+        $this->patch(route('barang.update-stok', $barang), ['tipe' => 'tambah', 'jumlah' => 5])->assertForbidden();
+
+        $this->assertDatabaseHas('barangs', ['id' => $barang->id, 'stok' => 12]);
+
+        $this->withSession(['employee_role' => 'owner'])
+            ->get(route('owner.barang.index'))
+            ->assertOk()
+            ->assertSee('Tambah produk')
+            ->assertSee('Edit');
+
+        $this->get(route('barang.create'))->assertOk();
     }
 }

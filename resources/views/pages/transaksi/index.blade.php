@@ -3,12 +3,6 @@
 @section('content')
     <x-common.page-breadcrumb pageTitle="Riwayat Transaksi" />
 
-    @if (session('success'))
-        <div class="mb-4 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700 dark:border-success-500/30 dark:bg-success-500/15 dark:text-success-400">
-            {{ session('success') }}
-        </div>
-    @endif
-
     <x-common.component-card title="Daftar Transaksi Keluar">
         <div class="mb-5 flex justify-end">
             <a href="{{ route($cashierCreateRoute) }}"

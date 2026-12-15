@@ -36,8 +36,10 @@ Route::middleware(EnsureEmployee::class)->group(function (): void {
     Route::get('/owner/barang', [BarangController::class, 'index'])
         ->middleware(EnsureEmployeeRole::class.':owner')
         ->name('owner.barang.index');
-    Route::resource('barang', BarangController::class)->except(['show', 'index']);
-    Route::patch('barang/{barang}/stok', [BarangController::class, 'updateStok'])->name('barang.update-stok');
+    Route::middleware(EnsureEmployeeRole::class.':owner')->group(function (): void {
+        Route::resource('barang', BarangController::class)->except(['show', 'index']);
+        Route::patch('barang/{barang}/stok', [BarangController::class, 'updateStok'])->name('barang.update-stok');
+    });
     Route::get('/pegawai/transaksi', [TransaksiController::class, 'index'])
         ->middleware(EnsureEmployeeRole::class.':employee')
         ->name('employee.transaksi.index');

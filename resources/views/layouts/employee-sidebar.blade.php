@@ -1,10 +1,10 @@
-<aside class="bj-employee-sidebar fixed inset-y-0 start-0 z-50 flex w-[248px] -translate-x-full flex-col bg-bina-ink px-4 py-5 text-white transition-transform duration-200 lg:translate-x-0" :class="employeeMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+<aside class="bj-employee-sidebar fixed inset-y-0 start-0 z-50 flex w-[248px] -translate-x-full flex-col overflow-x-hidden bg-bina-ink px-4 py-5 text-white transition-transform duration-200 lg:translate-x-0" :class="employeeMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
     <a href="{{ route('dashboard') }}" class="px-1">
         <img src="{{ asset('assets/figma/bina-jaya-logo-footer.png') }}" alt="Bina Jaya Bangunan" class="h-10 w-[145px] object-contain object-left">
         <span class="mt-1 block text-[9px] tracking-[.08em] text-white/65">OPERASIONAL TOKO</span>
     </a>
 
-    <nav aria-label="Navigasi pegawai" class="mt-8 flex-1 overflow-y-auto">
+    <nav aria-label="Navigasi pegawai" class="mt-8 flex-1 overflow-x-hidden overflow-y-auto">
         <p class="mb-3 px-2 text-[9px] font-semibold uppercase tracking-[.12em] text-white/55">Workspace</p>
         <ul class="space-y-1">
             <li><a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif class="flex h-11 items-center rounded-lg px-3 text-[13px] font-semibold transition {{ request()->routeIs('dashboard') ? 'bg-bina-orange text-white' : 'text-white/85 hover:bg-white/10' }}">Dashboard</a></li>

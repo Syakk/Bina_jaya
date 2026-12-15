@@ -16,6 +16,7 @@
                 <h1 class="text-[26px] font-bold leading-tight sm:text-[30px]">{{ $stockView ? 'Stok & gudang' : 'Produk & harga' }}</h1>
                 <p class="mt-2 text-sm text-bina-muted">{{ $stockView ? 'Pantau persediaan dan jaga catatan stok tetap akurat.' : 'Kelola katalog dan pusat pembaruan harga toko.' }}</p>
             </div>
+            @if ($canManageProducts)
             <div class="flex flex-wrap gap-2">
                 @if ($stockView)
                     <button type="button" @click="if ({{ $barangs->first() ? 'true' : 'false' }}) openStokModal({{ $barangs->first()?->id ?? 'null' }}, @js($barangs->first()?->nama_barang ?? ''), {{ $barangs->first()?->stok ?? 0 }}, @js($barangs->first()?->satuan ?? ''), 'set')" @disabled($barangs->isEmpty()) class="h-11 rounded-lg border border-bina-line bg-white px-4 text-xs font-semibold disabled:opacity-50">Stock opname</button>
@@ -24,6 +25,7 @@
                     <a href="{{ route('barang.create') }}" class="inline-flex h-11 items-center rounded-lg bg-bina-orange px-5 text-xs font-semibold text-white">+ Tambah produk</a>
                 @endif
             </div>
+            @endif
         </div>
 
         @if ($stockView)
@@ -51,7 +53,7 @@
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[720px] text-left">
-                    <thead><tr class="border-b border-bina-line text-[10px] text-bina-muted"><th class="py-3 font-medium">Produk / SKU</th><th class="py-3 font-medium">Kategori</th><th class="py-3 font-medium">{{ $stockView ? 'Stok sistem' : 'Harga satuan' }}</th><th class="py-3 font-medium">{{ $stockView ? 'Minimum' : 'Stok' }}</th><th class="py-3 text-right font-medium">Aksi</th></tr></thead>
+                    <thead><tr class="border-b border-bina-line text-[10px] text-bina-muted"><th class="py-3 font-medium">Produk / SKU</th><th class="py-3 font-medium">Kategori</th><th class="py-3 font-medium">{{ $stockView ? 'Stok sistem' : 'Harga satuan' }}</th><th class="py-3 font-medium">{{ $stockView ? 'Minimum' : 'Stok' }}</th>@if ($canManageProducts)<th class="py-3 text-right font-medium">Aksi</th>@endif</tr></thead>
                     <tbody>
                         @forelse ($barangs as $barang)
                             <tr class="border-b border-bina-line last:border-0">
@@ -62,16 +64,16 @@
                                 <td class="py-3.5 text-xs">{{ $barang->kategori ?: 'Material bangunan' }}</td>
                                 <td class="py-3.5 text-xs">{{ $stockView ? $barang->stok.' '.$barang->satuan : 'Rp'.number_format($barang->harga_jual, 0, ',', '.') }}</td>
                                 <td class="py-3.5 text-xs {{ $barang->stok <= $barang->stok_minimum ? 'text-bina-orange' : '' }}">{{ $stockView ? $barang->stok_minimum.' '.$barang->satuan : $barang->stok.' '.$barang->satuan }}</td>
-                                <td class="py-3.5 text-right"><div class="inline-flex items-center gap-2">
+                                @if ($canManageProducts)<td class="py-3.5 text-right"><div class="inline-flex items-center gap-2">
                                     <button type="button" @click="openStokModal({{ $barang->id }}, @js($barang->nama_barang), {{ $barang->stok }}, @js($barang->satuan), '{{ $stockView ? 'set' : 'tambah' }}')" class="rounded-lg border border-bina-line px-3 py-2 text-[10px] font-semibold">{{ $stockView ? 'Sesuaikan' : '+ Stok' }}</button>
                                     <a href="{{ route('barang.edit', $barang) }}" class="rounded-lg border border-bina-line px-3 py-2 text-[10px] font-semibold">{{ $stockView ? 'Detail' : 'Edit' }}</a>
                                     @unless($stockView)
                                         <form action="{{ route('barang.destroy', $barang) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus barang ini?')">@csrf @method('DELETE')<button class="rounded-lg px-2 py-2 text-[10px] font-semibold text-bina-danger">Hapus</button></form>
                                     @endunless
-                                </div></td>
+                                </div></td>@endif
                             </tr>
                         @empty
-                            <tr><td data-empty-state colspan="5" class="py-10 text-center"><p class="text-sm font-semibold">Belum ada data barang.</p><p class="mt-1 text-xs text-bina-muted">Tambahkan produk melalui formulir agar muncul di inventaris toko.</p></td></tr>
+                            <tr><td data-empty-state colspan="{{ $canManageProducts ? 5 : 4 }}" class="py-10 text-center"><p class="text-sm font-semibold">Belum ada data barang.</p><p class="mt-1 text-xs text-bina-muted">{{ $canManageProducts ? 'Tambahkan produk melalui formulir agar muncul di inventaris toko.' : 'Data produk akan muncul di sini setelah ditambahkan oleh owner.' }}</p></td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -79,6 +81,7 @@
             <div class="mt-5">{{ $barangs->links() }}</div>
         </section>
 
+        @if ($canManageProducts)
         <div x-cloak x-show="stokModalOpen" x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-[100] grid place-items-center bg-bina-ink/55 p-4" @keydown.escape.window="stokModalOpen = false">
             <section x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" @click.outside="stokModalOpen = false" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title" class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
                 <h2 id="stock-modal-title" class="text-lg font-semibold">Penyesuaian stok</h2>
@@ -90,5 +93,6 @@
                 </form>
             </section>
         </div>
+        @endif
     </div>
 @endsection

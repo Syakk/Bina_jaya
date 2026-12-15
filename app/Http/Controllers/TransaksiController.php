@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\StoreOrder;
 use App\Models\Transaksi;
 use App\Models\TransaksiDetail;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -13,7 +15,39 @@ class TransaksiController extends Controller
 {
     public function index()
     {
-        $transaksis = Transaksi::with('details.barang')->latest()->paginate(10);
+        $transactions = Transaksi::with('details.barang')->get()->map(function (Transaksi $transaction): object {
+            return (object) [
+                'kode_transaksi' => $transaction->kode_transaksi,
+                'tanggal' => $transaction->tanggal,
+                'details' => $transaction->details,
+                'total_harga' => $transaction->total_harga,
+                'keterangan' => $transaction->keterangan,
+                'sort_date' => $transaction->tanggal->timestamp,
+            ];
+        });
+        $onlineOrders = StoreOrder::query()->with('items')->where('status', 'Selesai')->get()->map(function (StoreOrder $order): object {
+            return (object) [
+                'kode_transaksi' => 'ONL-'.$order->public_id,
+                'tanggal' => $order->updated_at,
+                'details' => $order->items->map(fn ($item): object => (object) [
+                    'jumlah' => $item->quantity,
+                    'barang' => (object) ['nama_barang' => $item->product_name, 'satuan' => $item->unit],
+                ]),
+                'total_harga' => $order->total_amount,
+                'keterangan' => 'Pesanan online · '.$order->customer_name,
+                'sort_date' => $order->updated_at->timestamp,
+            ];
+        });
+        $allTransactions = $transactions->concat($onlineOrders)->sortByDesc('sort_date')->values();
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $perPage = 10;
+        $transaksis = new LengthAwarePaginator(
+            $allTransactions->forPage($page, $perPage),
+            $allTransactions->count(),
+            $perPage,
+            $page,
+            ['path' => LengthAwarePaginator::resolveCurrentPath()]
+        );
 
         return view('pages.transaksi.index', [
             'transaksis' => $transaksis,

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\StoreOrder;
+use App\Models\StoreOrderItem;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -48,6 +49,27 @@ class EmployeeOrderTest extends TestCase
     public function test_online_orders_require_the_demo_employee_context(): void
     {
         $this->get(route('employee.orders'))->assertForbidden();
+    }
+
+    public function test_completed_online_orders_are_included_in_transaction_history(): void
+    {
+        $completedOrder = $this->createOrder('pickup', 'Selesai');
+        $pendingOrder = $this->createOrder('delivery', 'Dikirim');
+        StoreOrderItem::query()->create([
+            'store_order_id' => $completedOrder->id,
+            'product_name' => 'Semen Putih Tiga Roda',
+            'unit' => 'sak',
+            'quantity' => 4,
+            'unit_price' => 120000,
+            'subtotal' => 480000,
+        ]);
+
+        $this->withSession(['employee_role' => 'employee'])
+            ->get(route('employee.transaksi.index'))
+            ->assertOk()
+            ->assertSee('ONL-'.$completedOrder->public_id)
+            ->assertSee('Semen Putih Tiga Roda')
+            ->assertDontSee('ONL-'.$pendingOrder->public_id);
     }
 
     private function createOrder(string $fulfillment, string $status): StoreOrder
