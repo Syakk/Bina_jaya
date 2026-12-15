@@ -7,7 +7,7 @@
     <title>@yield('title', 'Bina Jaya Bangunan')</title>
     @vite(['resources/css/app.css', 'resources/js/storefront.js'])
 </head>
-<body class="min-h-screen font-bina text-bina-ink antialiased">
+<body class="flex min-h-screen flex-col font-bina text-bina-ink antialiased">
     <header x-data="{ mobileNavOpen: false }" @keydown.escape.window="if (mobileNavOpen) { mobileNavOpen = false; $refs.mobileNavToggle.focus(); }" class="sticky top-0 z-40 border-b border-bina-line bg-white">
         <div class="mx-auto flex min-h-[84px] max-w-[1440px] items-center justify-between gap-5 px-5 md:px-10 lg:px-16">
             <a href="{{ route('store.home') }}" class="shrink-0"><img src="{{ asset('assets/figma/bina-jaya-logo.png') }}" alt="Bina Jaya Bangunan" class="h-9 w-[190px] object-contain"></a>
@@ -26,7 +26,7 @@
             <a class="block" href="{{ route('store.home') }}">Beranda</a><a class="block" href="{{ route('store.catalog') }}">Katalog produk</a><a class="block" href="{{ route('store.compare') }}">Bandingkan</a><a class="block" href="{{ route('store.cart') }}">Keranjang</a><a class="block" href="{{ auth()->check() ? route('store.account') : route('login') }}">@auth Akun saya @else Masuk / Daftar @endauth</a>
         </nav>
     </header>
-    <main class="bj-page-content bj-page-enter mx-auto max-w-[1440px] px-5 py-7 md:px-10 lg:px-12">
+    <main class="bj-page-content bj-page-enter mx-auto w-full max-w-[1440px] flex-1 px-5 py-7 md:px-10 lg:px-12">
         @if(session('success'))<div role="status" class="mb-5 rounded-lg bg-bina-success-soft px-4 py-3 text-sm font-medium text-bina-success">{{ session('success') }}</div>@endif
         @if(session('error'))<div role="alert" class="mb-5 rounded-lg bg-bina-danger-soft px-4 py-3 text-sm font-medium text-bina-danger">{{ session('error') }}</div>@endif
         @yield('content')

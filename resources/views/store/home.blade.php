@@ -15,7 +15,7 @@
 </section>
 <section class="bj-category-grid mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
     @foreach (['Semua material', 'Semen & perekat', 'Pipa & sanitasi', 'Cat & pelapis', 'Besi & baja', 'Alat pertukangan'] as $category)
-        <a data-reveal="category" href="{{ route('store.catalog', ['category' => $category]) }}" class="rounded-lg border border-bina-line bg-white px-3 py-3 text-center text-xs font-semibold sm:px-4 sm:text-sm {{ $loop->first ? 'bg-bina-ink text-white' : 'hover:border-bina-orange hover:text-bina-orange' }}">{{ $category }}</a>
+        <a data-reveal="category" href="{{ route('store.catalog', ['category' => $category]) }}" class="rounded-lg border border-bina-line px-3 py-3 text-center text-xs font-semibold sm:px-4 sm:text-sm {{ $loop->first ? 'border-bina-ink bg-bina-ink text-white' : 'bg-white hover:border-bina-orange hover:text-bina-orange' }}">{{ $category }}</a>
     @endforeach
 </section>
 <section data-reveal="product-section" class="mt-10">
