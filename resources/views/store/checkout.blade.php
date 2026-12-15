@@ -7,7 +7,9 @@
 
 @php($itemsTotal = $products->sum(fn ($product) => $product->harga_jual * $cart[$product->id]))
 @php($defaultPayment = $hasBankAccounts ? 'transfer' : ($hasQris ? 'qris' : 'cash'))
-<form method="POST" action="{{ route('store.order.store') }}" class="mt-7 grid items-start gap-6 lg:grid-cols-[1fr_380px]" x-data="{ fulfillment: '{{ old('fulfillment', 'delivery') }}', payment: '{{ old('payment', $defaultPayment) }}', subtotal: {{ $itemsTotal }}, deliveryFee: {{ $deliveryFee }} }">
+@php($selectedDeliveryLocationId = old('delivery_location_id', $defaultDeliveryLocationId ?? ''))
+@php($selectedDeliveryLocation = $deliveryLocations->firstWhere('id', (int) $selectedDeliveryLocationId))
+<form method="POST" action="{{ route('store.order.store') }}" class="mt-7 grid items-start gap-6 lg:grid-cols-[1fr_380px]" x-data="{ fulfillment: '{{ old('fulfillment', 'delivery') }}', payment: '{{ old('payment', $defaultPayment) }}', subtotal: {{ $itemsTotal }}, deliveryFee: {{ $deliveryFee }}, deliveryDistance: {{ $deliveryQuote['distance_km'] ?? 'null' }}, quoteMessage: '', init() { this.$el.addEventListener('delivery-quote-updated', (event) => { this.deliveryFee = event.detail.fee; this.deliveryDistance = event.detail.distanceKm; this.quoteMessage = event.detail.message; }); this.$watch('fulfillment', () => this.$el.dispatchEvent(new Event('recalculate-delivery-quote'))); } }" data-delivery-quote data-origin-latitude="{{ $pricingSettings->origin_latitude }}" data-origin-longitude="{{ $pricingSettings->origin_longitude }}" data-fee-up-to-3="{{ $pricingSettings->fee_up_to_3_km }}" data-fee-up-to-8="{{ $pricingSettings->fee_up_to_8_km }}" data-fee-up-to-15="{{ $pricingSettings->fee_up_to_15_km }}">
     @csrf
     <section class="space-y-6 rounded-xl border border-bina-line bg-white p-5 sm:p-6">
         <fieldset>
@@ -35,10 +37,33 @@
                 @error('phone')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
             </label>
         </div>
-        <label x-show="fulfillment === 'delivery'" x-transition.opacity.duration.150ms x-cloak class="block text-sm font-semibold">Alamat pengiriman
-            <textarea name="address" rows="3" autocomplete="street-address" :required="fulfillment === 'delivery'" :disabled="fulfillment !== 'delivery'" class="mt-2 w-full rounded-lg border border-bina-line p-3 font-normal">{{ old('address', $profile['address'] ?? session('store_profile.address')) }}</textarea>
-            @error('address')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
-        </label>
+        <div x-show="fulfillment === 'delivery'" x-transition.opacity.duration.150ms x-cloak class="space-y-3" data-location-picker data-location-context="delivery">
+            <label class="block text-sm font-semibold" for="delivery-location-select">Pilih alamat tersimpan
+                <select id="delivery-location-select" name="delivery_location_id" data-delivery-location-select :disabled="fulfillment !== 'delivery'" class="mt-2 h-11 w-full rounded-lg border border-bina-line bg-white px-3 font-normal">
+                    <option value="" @selected((string) $selectedDeliveryLocationId === '')>Alamat lain (isi manual)</option>
+                    @foreach ($deliveryLocations as $deliveryLocation)
+                        <option value="{{ $deliveryLocation->id }}" data-address="{{ $deliveryLocation->address }}" data-latitude="{{ $deliveryLocation->latitude }}" data-longitude="{{ $deliveryLocation->longitude }}" @selected((string) $deliveryLocation->id === (string) $selectedDeliveryLocationId)>{{ $deliveryLocation->label }} — {{ $deliveryLocation->address }}</option>
+                    @endforeach
+                </select>
+                @error('delivery_location_id')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
+            </label>
+            <label class="block text-sm font-semibold">Alamat pengiriman
+                <textarea name="address" data-delivery-address rows="3" autocomplete="street-address" :required="fulfillment === 'delivery'" :disabled="fulfillment !== 'delivery'" @if ($selectedDeliveryLocation) readonly @endif class="mt-2 w-full rounded-lg border border-bina-line p-3 font-normal">{{ old('address', $selectedDeliveryLocation?->address ?? $profile['address'] ?? session('store_profile.address')) }}</textarea>
+                @error('address')<span class="mt-1 block text-xs font-normal text-bina-danger">{{ $message }}</span>@enderror
+            </label>
+            <input type="hidden" name="delivery_latitude" value="{{ old('delivery_latitude', $selectedDeliveryLocation?->latitude) }}" data-location-latitude>
+            <input type="hidden" name="delivery_longitude" value="{{ old('delivery_longitude', $selectedDeliveryLocation?->longitude) }}" data-location-longitude>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" data-use-current-location class="rounded-lg border border-bina-line px-3 py-2 text-xs font-semibold">Gunakan lokasi perangkat</button>
+                <a data-location-map href="https://maps.google.com/" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold text-bina-orange">Periksa titik tujuan</a>
+            </div>
+            <p data-location-message class="text-xs text-bina-muted" aria-live="polite">Ambil lokasi perangkat atau pilih alamat tersimpan bertitik agar ongkir dapat dihitung.</p>
+            <p data-location-accuracy class="text-xs text-bina-muted"></p>
+            <p x-show="deliveryDistance !== null" class="text-xs text-bina-muted">Jarak garis lurus: <span x-text="deliveryDistance === null ? '' : new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(deliveryDistance)"></span> km</p>
+            <p x-show="quoteMessage" x-text="quoteMessage" class="text-xs text-bina-orange"></p>
+            <a data-delivery-map-preview href="https://maps.google.com/" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold text-bina-orange">Periksa tujuan di Google Maps</a>
+            <a href="{{ route('store.account') }}" class="inline-flex text-xs font-semibold text-bina-orange">Kelola alamat tersimpan di Akun Saya</a>
+        </div>
         <div x-show="fulfillment === 'pickup'" x-transition.opacity.duration.150ms x-cloak class="rounded-lg bg-bina-canvas p-4 text-sm">
             <strong class="block">Ambil di Bina Jaya Bangunan</strong>
             <p class="mt-2 text-bina-muted">Senin–Sabtu, 07.00–17.00 WIB</p>
@@ -70,7 +95,7 @@
         <p class="mt-5 flex justify-between border-t border-bina-line pt-4 text-sm"><span>Subtotal material</span><strong>Rp{{ number_format($itemsTotal, 0, ',', '.') }}</strong></p>
         <p class="mt-3 flex justify-between text-sm"><span>Biaya pengiriman</span><strong x-text="'Rp' + new Intl.NumberFormat('id-ID').format(fulfillment === 'delivery' ? deliveryFee : 0)">Rp{{ number_format($deliveryFee, 0, ',', '.') }}</strong></p>
         <p class="mt-4 flex justify-between border-t border-bina-line pt-4"><strong>Total pembayaran</strong><strong x-text="'Rp' + new Intl.NumberFormat('id-ID').format(subtotal + (fulfillment === 'delivery' ? deliveryFee : 0))">Rp{{ number_format($itemsTotal + $deliveryFee, 0, ',', '.') }}</strong></p>
-        <p class="mt-2 text-xs leading-5 text-bina-muted">Harga dan jumlah barang disimpan pada detail pesanan setelah dikonfirmasi.</p>
+        <p class="mt-2 text-xs leading-5 text-bina-muted">Harga, jumlah barang, dan ongkir hasil perhitungan jarak garis lurus disimpan setelah pesanan dikonfirmasi.</p>
         <button class="mt-5 w-full rounded-lg bg-bina-orange px-4 py-3 font-semibold text-white">Buat pesanan</button>
         <a href="{{ route('store.cart') }}" class="mt-4 block text-center text-sm font-semibold text-bina-muted hover:text-bina-orange">Kembali ke keranjang</a>
     </aside>

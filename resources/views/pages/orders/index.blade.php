@@ -43,7 +43,12 @@
                     <div class="mt-5 border-t border-bina-line pt-4">
                         <p class="text-[9px] font-bold tracking-wide text-bina-muted">{{ $selectedOrder->fulfillment === 'pickup' ? 'PENGAMBILAN' : 'PENGIRIMAN' }}</p>
                         <p class="mt-2 text-xs font-semibold">{{ $selectedOrder->fulfillment === 'pickup' ? 'Ambil sendiri di toko' : 'Diantar toko' }}</p>
+                        @if ($selectedOrder->delivery_location_label)<p class="mt-1 text-xs font-semibold">{{ $selectedOrder->delivery_location_label }}</p>@endif
                         @if ($selectedOrder->delivery_address)<p class="mt-1 text-xs text-bina-muted">{{ $selectedOrder->delivery_address }}</p>@endif
+                        @if ($selectedOrder->delivery_distance_km !== null)<p class="mt-1 text-xs text-bina-muted">Jarak garis lurus {{ number_format($selectedOrder->delivery_distance_km, 2, ',', '.') }} km · {{ $selectedOrder->delivery_rate_tier }} · Ongkir Rp{{ number_format($selectedOrder->shipping_fee, 0, ',', '.') }}</p>@endif
+                        @if ($selectedOrder->fulfillment === 'delivery' && $selectedOrder->googleMapsUrl())
+                            <a href="{{ $selectedOrder->googleMapsUrl() }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex text-[10px] font-semibold text-bina-orange">Lihat tujuan di Google Maps</a>
+                        @endif
                         @if ($selectedOrder->status === 'Pesanan dibuat' && (! in_array($selectedOrder->payment_method, ['transfer', 'qris'], true) || $selectedOrder->payment_status === 'verified'))
                             <form action="{{ route('employee.orders.update', $selectedOrder) }}" method="POST" class="mt-3">@csrf @method('PATCH')<input type="hidden" name="action" value="prepare"><button class="h-9 w-full rounded-lg bg-bina-orange text-[10px] font-semibold text-white hover:bg-[#c84d1e]">Siapkan pesanan</button></form>
                         @elseif ($selectedOrder->status === 'Pesanan dibuat' && in_array($selectedOrder->payment_method, ['transfer', 'qris'], true))

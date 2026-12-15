@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CustomerAccessController;
+use App\Http\Controllers\CustomerDeliveryLocationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeAccessController;
 use App\Http\Controllers\EmployeeOrderController;
+use App\Http\Controllers\OwnerDeliveryPricingController;
 use App\Http\Controllers\OwnerPaymentMethodController;
 use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\StorefrontController;
@@ -38,6 +40,12 @@ Route::middleware(EnsureEmployee::class)->group(function (): void {
     Route::delete('/owner/pembayaran/{paymentMethod}', [OwnerPaymentMethodController::class, 'destroy'])
         ->middleware(EnsureEmployeeRole::class.':owner')
         ->name('owner.payment-methods.destroy');
+    Route::get('/owner/pengaturan-ongkir', [OwnerDeliveryPricingController::class, 'index'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.delivery-pricing.index');
+    Route::put('/owner/pengaturan-ongkir', [OwnerDeliveryPricingController::class, 'update'])
+        ->middleware(EnsureEmployeeRole::class.':owner')
+        ->name('owner.delivery-pricing.update');
     Route::patch('/pesanan-online/{order}', [EmployeeOrderController::class, 'update'])->name('employee.orders.update');
     Route::get('/pesanan-online/{order}/bukti-pembayaran', [EmployeeOrderController::class, 'paymentProof'])->name('employee.orders.payment-proof');
     Route::get('/laporan', [SalesReportController::class, 'index'])->name('reports.sales');
@@ -91,6 +99,9 @@ Route::post('/akun/masuk', [CustomerAccessController::class, 'login'])->middlewa
 Route::post('/akun/daftar', [CustomerAccessController::class, 'register'])->middleware('throttle:6,1')->name('store.register');
 Route::post('/akun/keluar', [CustomerAccessController::class, 'logout'])->middleware('auth')->name('store.logout');
 Route::put('/akun', [StorefrontController::class, 'saveAccount'])->middleware('auth')->name('store.account.update');
+Route::post('/akun/lokasi-pengiriman', [CustomerDeliveryLocationController::class, 'store'])->middleware('auth')->name('store.delivery-locations.store');
+Route::put('/akun/lokasi-pengiriman/{deliveryLocation}', [CustomerDeliveryLocationController::class, 'update'])->middleware('auth')->name('store.delivery-locations.update');
+Route::delete('/akun/lokasi-pengiriman/{deliveryLocation}', [CustomerDeliveryLocationController::class, 'destroy'])->middleware('auth')->name('store.delivery-locations.destroy');
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();

@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\DeliveryPricingSetting;
 use App\Models\PaymentMethod;
 use App\Models\StoreOrder;
+use App\Services\DeliveryDistanceCalculator;
+use App\Services\DeliveryQuoteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +19,6 @@ use Illuminate\View\View;
 
 class StorefrontController extends Controller
 {
-    private const DELIVERY_FEE = 50000;
-
     public function home(): View
     {
         $products = Schema::hasTable('barangs') ? $this->products()->latest()->take(4)->get()->map(fn (Barang $barang): array => [
@@ -150,32 +151,61 @@ class StorefrontController extends Controller
         return back()->with('success', $validated['quantity'] === 0 || $product->stok < 1 ? 'Produk dihapus dari keranjang.' : 'Jumlah barang diperbarui.');
     }
 
-    public function checkout(Request $request): View|RedirectResponse
+    public function checkout(Request $request, DeliveryQuoteService $quoteService): View|RedirectResponse
     {
         $cart = $this->synchronizeCartWithStock($request);
         if ($cart === []) {
             return redirect()->route('store.cart')->with('error', 'Keranjang kosong. Produk tanpa stok sudah dihapus.');
         }
         $products = $this->products()->whereIn('id', array_keys($cart))->get()->keyBy('id');
+        $deliveryLocations = $request->user()->deliveryLocations()->orderBy('label')->get();
+        $pricingSettings = DeliveryPricingSetting::query()->firstOrFail();
+        $defaultLocation = $deliveryLocations->first();
+        $initialQuote = null;
+        if ($defaultLocation?->latitude !== null && $defaultLocation?->longitude !== null && $pricingSettings->origin_latitude !== null && $pricingSettings->origin_longitude !== null) {
+            $initialDistance = app(DeliveryDistanceCalculator::class)->kilometers(
+                (float) $pricingSettings->origin_latitude,
+                (float) $pricingSettings->origin_longitude,
+                (float) $defaultLocation->latitude,
+                (float) $defaultLocation->longitude,
+            );
+            $initialQuote = $quoteService->quote($pricingSettings, $initialDistance);
+        }
 
         return view('store.checkout', [
             'cart' => $cart,
             'products' => $products,
-            'deliveryFee' => self::DELIVERY_FEE,
-            'profile' => $request->user()?->only(['name', 'phone', 'address']) ?? [],
+            'deliveryFee' => $initialQuote['fee'] ?? 0,
+            'deliveryQuote' => $initialQuote,
+            'pricingSettings' => $pricingSettings,
+            'profile' => $request->user()->only(['name', 'phone', 'address']),
+            'deliveryLocations' => $deliveryLocations,
+            'defaultDeliveryLocationId' => $deliveryLocations->first()?->id,
             'hasBankAccounts' => PaymentMethod::query()->where('type', 'transfer')->exists(),
             'hasQris' => PaymentMethod::query()->where('type', 'qris')->exists(),
         ]);
     }
 
-    public function placeOrder(Request $request): RedirectResponse
+    public function placeOrder(Request $request, DeliveryDistanceCalculator $distanceCalculator, DeliveryQuoteService $quoteService): RedirectResponse
     {
         $validated = $request->validate([
             'fulfillment' => ['required', 'in:delivery,pickup'],
             'payment' => ['required', 'in:transfer,qris,cash'],
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
-            'address' => ['required_if:fulfillment,delivery', 'nullable', 'string', 'max:500'],
+            'address' => [
+                'nullable',
+                'string',
+                'max:500',
+                Rule::requiredIf(fn (): bool => $request->input('fulfillment') === 'delivery' && blank($request->input('delivery_location_id'))),
+            ],
+            'delivery_location_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('user_delivery_locations', 'id')->where('user_id', $request->user()->id),
+            ],
+            'delivery_latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'delivery_longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
         if ($validated['payment'] === 'transfer' && ! PaymentMethod::query()->where('type', 'transfer')->exists()) {
             return back()->withErrors(['payment' => 'Pembayaran transfer belum tersedia. Silakan pilih metode lain.'])->withInput();
@@ -183,9 +213,41 @@ class StorefrontController extends Controller
         if ($validated['payment'] === 'qris' && ! PaymentMethod::query()->where('type', 'qris')->exists()) {
             return back()->withErrors(['payment' => 'Pembayaran QRIS belum tersedia. Silakan pilih metode lain.'])->withInput();
         }
+        $deliveryLocation = $validated['fulfillment'] === 'delivery' && filled($validated['delivery_location_id'] ?? null)
+            ? $request->user()->deliveryLocations()->findOrFail($validated['delivery_location_id'])
+            : null;
+        $deliveryAddress = $validated['fulfillment'] === 'delivery'
+            ? ($deliveryLocation?->address ?? ($validated['address'] ?? null))
+            : null;
+        $pricingSettings = DeliveryPricingSetting::query()->firstOrFail();
+        $deliveryLatitude = $deliveryLocation?->latitude ?? ($validated['delivery_latitude'] ?? null);
+        $deliveryLongitude = $deliveryLocation?->longitude ?? ($validated['delivery_longitude'] ?? null);
+        $deliveryQuote = null;
+        if ($validated['fulfillment'] === 'delivery') {
+            if ($deliveryLatitude === null || $deliveryLongitude === null) {
+                return back()->withErrors(['delivery_location_id' => 'Pilih alamat tersimpan yang memiliki titik lokasi atau ambil lokasi tujuan dengan tombol lokasi perangkat.'])->withInput();
+            }
+            if ($pricingSettings->origin_latitude === null || $pricingSettings->origin_longitude === null) {
+                return back()->withErrors(['fulfillment' => 'Titik asal toko belum diatur. Owner perlu menyimpan lokasi toko terlebih dahulu.'])->withInput();
+            }
+            $distanceKm = $distanceCalculator->kilometers(
+                (float) $pricingSettings->origin_latitude,
+                (float) $pricingSettings->origin_longitude,
+                (float) $deliveryLatitude,
+                (float) $deliveryLongitude,
+            );
+            $deliveryQuote = $quoteService->quote($pricingSettings, $distanceKm);
+            if ($deliveryQuote === null) {
+                $message = $distanceKm > 15
+                    ? 'Jarak tujuan melebihi jangkauan pengiriman 15 km.'
+                    : 'Tarif untuk rentang jarak tujuan ini belum ditetapkan oleh toko.';
+
+                return back()->withErrors(['delivery_location_id' => $message])->withInput();
+            }
+        }
         $cart = $this->synchronizeCartWithStock($request);
         abort_if($cart === [], 422, 'Keranjang kosong.');
-        $order = DB::transaction(function () use ($cart, $validated, $request): ?StoreOrder {
+        $order = DB::transaction(function () use ($cart, $validated, $request, $deliveryLocation, $deliveryAddress, $deliveryLatitude, $deliveryLongitude, $deliveryQuote): ?StoreOrder {
             $products = Barang::query()->whereIn('id', array_keys($cart))->lockForUpdate()->get()->keyBy('id');
             if ($products->count() !== count($cart)) {
                 return null;
@@ -200,13 +262,12 @@ class StorefrontController extends Controller
 
                 $total += $product->harga_jual * $quantity;
             }
-            $shippingFee = $validated['fulfillment'] === 'delivery' ? self::DELIVERY_FEE : 0;
+            $shippingFee = $deliveryQuote['fee'] ?? 0;
             $user = $request->user();
             if ($user) {
                 $user->fill([
                     'name' => $validated['name'],
                     'phone' => $validated['phone'],
-                    'address' => $validated['fulfillment'] === 'delivery' ? $validated['address'] : $user->address,
                 ])->save();
             }
 
@@ -216,7 +277,12 @@ class StorefrontController extends Controller
                 'customer_name' => $validated['name'],
                 'customer_email' => $user?->email ?? $request->session()->get('store_profile.email'),
                 'customer_phone' => $validated['phone'],
-                'delivery_address' => $validated['address'] ?? null,
+                'delivery_address' => $deliveryAddress,
+                'delivery_location_label' => $deliveryLocation?->label,
+                'delivery_latitude' => $validated['fulfillment'] === 'delivery' ? $deliveryLatitude : null,
+                'delivery_longitude' => $validated['fulfillment'] === 'delivery' ? $deliveryLongitude : null,
+                'delivery_distance_km' => $deliveryQuote['distance_km'] ?? null,
+                'delivery_rate_tier' => $deliveryQuote['tier'] ?? null,
                 'fulfillment' => $validated['fulfillment'],
                 'payment_method' => $validated['payment'],
                 'status' => 'Pesanan dibuat',
@@ -287,8 +353,9 @@ class StorefrontController extends Controller
         if ($user !== null) {
             $profile = $user->only(['name', 'email', 'phone', 'address']);
         }
+        $deliveryLocations = $user->deliveryLocations()->orderBy('label')->get();
 
-        return view('store.account', compact('orders', 'profile'));
+        return view('store.account', compact('orders', 'profile', 'deliveryLocations'));
     }
 
     public function saveAccount(Request $request): RedirectResponse
@@ -297,7 +364,6 @@ class StorefrontController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($request->user()->id)],
-            'address' => ['nullable', 'string', 'max:500'],
         ]);
         $request->user()->fill($profile)->save();
 

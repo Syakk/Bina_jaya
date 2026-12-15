@@ -25,6 +25,8 @@ class User extends Authenticatable
         'role',
         'phone',
         'address',
+        'delivery_latitude',
+        'delivery_longitude',
         'password',
     ];
 
@@ -54,5 +56,10 @@ class User extends Authenticatable
     public function storeOrders(): HasMany
     {
         return $this->hasMany(StoreOrder::class);
+    }
+
+    public function deliveryLocations(): HasMany
+    {
+        return $this->hasMany(DeliveryLocation::class);
     }
 }

@@ -26,6 +26,19 @@
 
     <dl class="mt-5 space-y-3 text-sm">
         <div class="flex justify-between gap-4"><dt class="text-bina-muted">Pemenuhan</dt><dd class="font-semibold">{{ $order->fulfillment === 'pickup' ? 'Bawa sendiri' : 'Diantar toko' }}</dd></div>
+        @if ($order->fulfillment === 'delivery')
+            @if ($order->delivery_location_label)
+                <div class="flex justify-between gap-4"><dt class="text-bina-muted">Nama lokasi</dt><dd class="font-semibold">{{ $order->delivery_location_label }}</dd></div>
+            @endif
+            <div><dt class="text-bina-muted">Alamat pengiriman</dt><dd class="mt-1 font-semibold">{{ $order->delivery_address }}</dd></div>
+            @if ($order->delivery_distance_km !== null)
+                <div class="flex justify-between gap-4"><dt class="text-bina-muted">Jarak garis lurus</dt><dd class="font-semibold">{{ number_format($order->delivery_distance_km, 2, ',', '.') }} km</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-bina-muted">Rentang tarif</dt><dd class="font-semibold">{{ $order->delivery_rate_tier }}</dd></div>
+            @endif
+            @if ($order->googleMapsUrl())
+                <div><dt class="text-bina-muted">Peta tujuan</dt><dd class="mt-1"><a href="{{ $order->googleMapsUrl() }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-bina-orange">Lihat tujuan di Google Maps</a></dd></div>
+            @endif
+        @endif
         <div class="flex justify-between gap-4"><dt class="text-bina-muted">Pembayaran</dt><dd class="font-semibold">{{ match($order->payment_method) { 'transfer' => 'Transfer bank', 'qris' => 'QRIS', default => 'Tunai di toko' } }}</dd></div>
         <div class="flex justify-between gap-4"><dt class="text-bina-muted">Biaya pengiriman</dt><dd>Rp{{ number_format($order->shipping_fee, 0, ',', '.') }}</dd></div>
         <div class="flex justify-between gap-4 border-t border-bina-line pt-4 text-base font-bold"><dt>Total (Rp)</dt><dd>{{ number_format($order->total_amount, 0, ',', '.') }}</dd></div>

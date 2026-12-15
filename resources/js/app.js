@@ -7,6 +7,7 @@ import initCharts from "./components/chart";
 import registerUi from "./ui";
 import registerSubmitFeedback from "./ui/submit-feedback";
 import registerPageEffects from "./ui/page-effects";
+import registerLocationPicker from "./ui/location-picker";
 
 window.Alpine = Alpine;
 window.createPopper = createPopper;
@@ -59,6 +60,7 @@ Alpine.data("dropdown", () => ({
 registerUi(Alpine);
 registerSubmitFeedback();
 registerPageEffects();
+registerLocationPicker();
 
 // Free ships English only: choosing a language only switches the layout direction (RTL for Arabic).
 Alpine.store("direction", {

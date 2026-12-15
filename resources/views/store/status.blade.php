@@ -39,8 +39,15 @@
         <section class="rounded-xl border border-bina-line bg-white p-5 sm:p-6">
             <h2 class="font-bold">Pengambilan & alamat</h2>
             <p class="mt-3 font-semibold text-bina-orange">{{ $order->fulfillment === 'pickup' ? 'Bawa sendiri' : 'Diantar toko' }}</p>
+            @if ($order->delivery_location_label)<p class="mt-2 text-sm font-semibold">{{ $order->delivery_location_label }}</p>@endif
             <p class="mt-2 text-sm">{{ $order->customer_name }} · {{ $order->customer_phone }}</p>
             <p class="mt-2 text-sm text-bina-muted">{{ $order->delivery_address ?: 'Pesanan diambil di Bina Jaya Bangunan.' }}</p>
+            @if ($order->fulfillment === 'delivery' && $order->delivery_distance_km !== null)
+                <p class="mt-2 text-xs text-bina-muted">Jarak garis lurus {{ number_format($order->delivery_distance_km, 2, ',', '.') }} km · {{ $order->delivery_rate_tier }}</p>
+            @endif
+            @if ($order->fulfillment === 'delivery' && $order->googleMapsUrl())
+                <a href="{{ $order->googleMapsUrl() }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex text-sm font-semibold text-bina-orange">Lihat tujuan di Google Maps</a>
+            @endif
             @if ($order->fulfillment === 'pickup' && $order->status === 'Selesai')
                 <p class="mt-5 rounded-lg bg-bina-success-soft p-3 text-sm font-semibold text-bina-success">Pegawai telah menandai pesanan selesai setelah barang diserahkan.</p>
             @endif
